@@ -74,3 +74,14 @@ Los servicios de dominio viven en `src/app/Services` y no dependen de Filament n
 - `CvTextExtractor` soporta Markdown/TXT, DOCX (ZipArchive) y PDF (`pdftotext`).
 - `gmtj:taxonomy:sync` importa las skills de las plantillas YAML sin borrar las del usuario.
 - La página del objetivo usa pestañas Alpine con estados vacíos explícitos para las fases aún no construidas.
+
+
+## Capa de IA (Fase 4)
+
+- `LlmGateway` abstrae OpenRouter. `OpenRouterGateway` implementa Chat Completions, catálogo de modelos y consulta de clave.
+- `AiRunner` crea ejecuciones en `ai_runs`, aplica presupuesto y caché, valida la salida con JSON Schema y reintenta una vez con el error.
+- Las ejecuciones se encolan en la cola `ai`; el worker del compose ya consume `ai,default`.
+- El coste sale de `usage.cost`; si no existe, se estima con `/api/v1/models`.
+- La búsqueda web usa `openrouter:web_search` (server tool), no el plugin obsoleto.
+- `provider.data_collection=deny` y, opcionalmente, `zdr=true`.
+- Las sugerencias del CV se revisan en `ProfileSuggestions`; nunca se aplican solas.
