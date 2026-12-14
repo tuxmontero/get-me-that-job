@@ -2,11 +2,26 @@
 
 namespace App\Models;
 
+use Carbon\Carbon;
 use Database\Factories\ReviewCardFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\MorphTo;
 
+/**
+ * @property string $state
+ * @property int|null $step
+ * @property float|null $stability
+ * @property float|null $difficulty
+ * @property Carbon|null $due_at
+ * @property Carbon|null $last_review_at
+ * @property Carbon|null $buried_until
+ * @property int $reps
+ * @property int $lapses
+ * @property int $user_id
+ */
 class ReviewCard extends Model
 {
     /** @use HasFactory<ReviewCardFactory> */
@@ -18,13 +33,13 @@ class ReviewCard extends Model
     protected function casts(): array
     {
         return [
-            'ease_factor' => 'float',
-            'interval_days' => 'integer',
-            'repetitions' => 'integer',
             'stability' => 'float',
             'difficulty' => 'float',
             'due_at' => 'datetime',
-            'last_reviewed_at' => 'datetime',
+            'last_review_at' => 'datetime',
+            'buried_until' => 'datetime',
+            'step' => 'integer',
+            'reps' => 'integer',
             'lapses' => 'integer',
         ];
     }
@@ -35,9 +50,15 @@ class ReviewCard extends Model
         return $this->belongsTo(User::class);
     }
 
-    /** @return BelongsTo<BankQuestion, $this> */
-    public function question(): BelongsTo
+    /** @return MorphTo<Model, $this> */
+    public function reviewable(): MorphTo
     {
-        return $this->belongsTo(BankQuestion::class, 'bank_question_id');
+        return $this->morphTo();
+    }
+
+    /** @return HasMany<ReviewLog, $this> */
+    public function logs(): HasMany
+    {
+        return $this->hasMany(ReviewLog::class);
     }
 }

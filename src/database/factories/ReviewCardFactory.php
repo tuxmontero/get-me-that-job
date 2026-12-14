@@ -14,16 +14,19 @@ class ReviewCardFactory extends Factory
 
     public function definition(): array
     {
+        $question = BankQuestion::factory();
+
         return [
             'user_id' => User::factory(),
-            'bank_question_id' => BankQuestion::factory(),
-            'ease_factor' => 2.5,
-            'interval_days' => 0,
-            'repetitions' => 0,
-            'stability' => 0,
-            'difficulty' => 5,
-            'due_at' => now(),
+            'reviewable_type' => BankQuestion::class,
+            'reviewable_id' => $question,
+            'state' => 'new',
+            'step' => 0,
+            'stability' => null,
+            'difficulty' => null,
+            'reps' => 0,
             'lapses' => 0,
+            'due_at' => now(),
         ];
     }
 }

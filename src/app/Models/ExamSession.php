@@ -13,6 +13,16 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 /**
  * @property Carbon|null $finished_at
  */
+/**
+ * @property ExamMode $mode
+ * @property array<int, mixed>|null $topics
+ * @property string $language
+ * @property int $question_count
+ * @property int|null $time_limit_minutes
+ * @property Carbon|null $finished_at
+ * @property float|null $score
+ * @property int $user_id
+ */
 class ExamSession extends Model
 {
     /** @use HasFactory<ExamSessionFactory> */

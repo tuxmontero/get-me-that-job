@@ -3,6 +3,7 @@
 namespace Database\Seeders;
 
 use App\Models\User;
+use App\Services\Exams\ExamTaxonomySynchronizer;
 use App\Services\Skills\TaxonomySynchronizer;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
@@ -15,6 +16,10 @@ class DatabaseSeeder extends Seeder
     public function run(): void
     {
         app(TaxonomySynchronizer::class)->sync();
+        app(ExamTaxonomySynchronizer::class)->sync();
+        $this->call(QuestionSourceSeeder::class);
+        $this->call(OriginalQuestionSeeder::class);
+        $this->call(ExternalQuestionSeeder::class);
 
         $email = (string) config('admin.email', '');
         $password = (string) config('admin.password', '');

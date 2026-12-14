@@ -69,6 +69,7 @@ class BankQuestion extends Model
     /** @return HasMany<ReviewCard, $this> */
     public function reviewCards(): HasMany
     {
-        return $this->hasMany(ReviewCard::class);
+        return $this->hasMany(ReviewCard::class, 'reviewable_id')
+            ->where('reviewable_type', self::class);
     }
 }

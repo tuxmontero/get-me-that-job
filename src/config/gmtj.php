@@ -58,6 +58,15 @@ return [
         'weeks_per_month' => 4.345,
     ],
 
+    'fsrs' => [
+        'desired_retention' => (float) env('FSRS_DESIRED_RETENTION', 0.9),
+        'maximum_interval' => (int) env('FSRS_MAXIMUM_INTERVAL', 36500),
+        'enable_fuzzing' => (bool) env('FSRS_FUZZ', true),
+        'learning_steps' => [1, 10],
+        'relearning_steps' => [10],
+        'day_cutoff_hour' => (int) env('FSRS_DAY_CUTOFF_HOUR', 4),
+    ],
+
     'exam' => [
         'mastery_half_life_days' => 30,
         'mastery_levels' => [

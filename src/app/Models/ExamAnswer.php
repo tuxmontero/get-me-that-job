@@ -12,6 +12,13 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property ReviewRating|null $self_grade
  * @property float|null $ai_score
  */
+/**
+ * @property bool|null $is_correct
+ * @property ReviewRating|null $self_grade
+ * @property float|null $ai_score
+ * @property int $difficulty_at_time
+ * @property int $bank_question_id
+ */
 class ExamAnswer extends Model
 {
     /** @use HasFactory<ExamAnswerFactory> */
