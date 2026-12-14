@@ -96,3 +96,13 @@ Los servicios de dominio viven en `src/app/Services` y no dependen de Filament n
 - La topbar ofrece dos niveles: todos los perfiles → perfil → todos sus objetivos / objetivo. No se usa multi-tenancy de Filament.
 - `WeeklyHoursAllocator` valida la suma de `weekly_hours_allocation` contra `users.weekly_hours_available`; los estados `on_hold`, `rejected`, `withdrawn` y `accepted` liberan horas.
 - `prep_task_target` permite una tarea compartida con `hours_shared`; el planificador de la Fase 7 la generará y el avance se refleja en todos los objetivos.
+
+
+## Banco de preguntas y FSRS (Fase 8B)
+
+- `ReviewCard` es polimórfico: `reviewable_type`/`reviewable_id` apuntan a `BankQuestion` (y en 8C a `Flashcard`).
+- `FsrsScheduler` es puro: recibe estado, calificación y fecha; devuelve estado, estabilidad, dificultad y vencimiento. `CardReviewService` persiste el cambio y `review_logs` inmutable.
+- `ExamTaxonomySynchronizer` crea temas de examen desde las skills.
+- El banco semilla se compone de preguntas originales bilingües y de la fuente Unlicense de chassing; las fuentes con licencias restrictivas se registran pero no se incluyen.
+- La importación se hace con vista previa y protección SSRF; los pools de terceros quedan no redistribuibles.
+- `Study` y `TakeExam` son páginas Livewire; todas las tablas y textos están en ES/EN.

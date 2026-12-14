@@ -107,3 +107,5 @@ Fase 3 completada: perfil guiado, CV versionado con extracción de texto, habili
 Fase 4 completada: capa de IA con OpenRouter, ajustes y clave cifrada, catálogo de modelos, presupuesto, colas, caché, privacidad, uso/coste y `ProfileParser` con sugerencias revisables.
 
 Cambio transversal aplicado: múltiples perfiles por usuario, hechos compartidos, contexto de trabajo perfil+objetivo, selector de dos niveles, modo foco, reparto de horas y esquema de tareas compartidas. El detalle y lo diferido por fase están en `docs/PROMPT.md` (Anexo C) y `docs/phases/change-multi-profile.md`.
+
+Fase 8B en progreso: banco FSRS-6, tarjetas de preguntas, exámenes fijos/adaptativos, estudio, importación segura y semillas. Falta la corrección de abiertas con IA y los vectores/Anki de la Fase 8C.
