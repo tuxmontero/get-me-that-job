@@ -1,0 +1,81 @@
+SHELL := /bin/bash
+COMPOSE := docker compose
+TEST := $(COMPOSE) --profile test run --rm test
+DATA_DIR := data
+
+.PHONY: help init up down restart build logs shell artisan test pint stan build-test fresh backup restore verify-no-volumes versions
+
+help:
+	@echo "Get Me That Job - available commands"
+	@echo "  make up       Build and start the stack (init, app, web, db, redis, worker, scheduler)"
+	@echo "  make down     Stop the stack"
+	@echo "  make logs     Follow container logs"
+	@echo "  make shell    Shell inside the app container"
+	@echo "  make artisan ARGS='about'"
+	@echo "  make test     Run Pest inside the test container"
+	@echo "  make pint     Run Laravel Pint"
+	@echo "  make stan     Run Larastan"
+	@echo "  make fresh    Drop and recreate the database, then seed"
+	@echo "  make backup   Dump PostgreSQL into ./data/backups"
+	@echo "  make restore FILE=data/backups/...  Restore a gzip PostgreSQL dump"
+	@echo "  make verify-no-volumes  Assert Docker created no project volumes"
+
+init:
+	@mkdir -p $(DATA_DIR)/postgres $(DATA_DIR)/redis $(DATA_DIR)/storage $(DATA_DIR)/question-sources $(DATA_DIR)/backups $(DATA_DIR)/logs/nginx
+	$(COMPOSE) run --rm init
+
+up:
+	$(COMPOSE) up -d --build
+
+down:
+	$(COMPOSE) down
+
+restart:
+	$(COMPOSE) restart
+
+build:
+	$(COMPOSE) build
+
+logs:
+	$(COMPOSE) logs -f --tail=100
+
+shell:
+	$(COMPOSE) exec app sh
+
+artisan:
+	$(COMPOSE) exec app php artisan $(ARGS)
+
+test: build-test
+	$(TEST) php artisan test $(ARGS)
+
+pint: build-test
+	$(TEST) vendor/bin/pint $(ARGS)
+
+stan: build-test
+	$(TEST) vendor/bin/phpstan analyse --memory-limit=1G $(ARGS)
+
+build-test:
+	$(COMPOSE) --profile test build test
+
+fresh:
+	$(COMPOSE) exec app php artisan migrate:fresh --seed --force
+
+backup:
+	@mkdir -p $(DATA_DIR)/backups
+	$(COMPOSE) exec -T db sh -c 'pg_dump -U "$$POSTGRES_USER" -d "$$POSTGRES_DB"' | gzip > "$(DATA_DIR)/backups/gmtj-$$(date +%Y%m%d-%H%M%S).sql.gz"
+	@ls -lh $(DATA_DIR)/backups | tail -1
+
+restore:
+	@test -n "$(FILE)" || (echo "Usage: make restore FILE=data/backups/gmtj-YYYYmmdd-HHMMSS.sql.gz" && exit 1)
+	@test -f "$(FILE)" || (echo "Backup not found: $(FILE)" && exit 1)
+	gunzip -c "$(FILE)" | $(COMPOSE) exec -T db sh -c 'psql -U "$$POSTGRES_USER" -d "$$POSTGRES_DB"'
+	@echo "Restore completed from $(FILE)"
+
+verify-no-volumes:
+	@if docker volume ls --format '{{.Name}}' | grep -q '^gmtj'; then \
+		echo "Project volumes found:"; docker volume ls; exit 1; \
+	fi
+	@echo "No project Docker volumes exist."
+
+versions:
+	$(COMPOSE) exec app sh -lc 'php -v | head -1; composer --version; php artisan --version'

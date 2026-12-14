@@ -1,0 +1,88 @@
+<?php
+
+namespace App\Providers\Filament;
+
+use App\Http\Middleware\SecurityHeaders;
+use App\Http\Middleware\SetLocale;
+use Filament\Actions\Action;
+use Filament\Http\Middleware\Authenticate;
+use Filament\Http\Middleware\AuthenticateSession;
+use Filament\Http\Middleware\DisableBladeIconComponents;
+use Filament\Http\Middleware\DispatchServingFilamentEvent;
+use Filament\Panel;
+use Filament\PanelProvider;
+use Filament\Support\Colors\Color;
+use Filament\View\PanelsRenderHook;
+use Filament\Widgets\AccountWidget;
+use Illuminate\Contracts\View\View;
+use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
+use Illuminate\Cookie\Middleware\EncryptCookies;
+use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
+use Illuminate\Routing\Middleware\SubstituteBindings;
+use Illuminate\Session\Middleware\StartSession;
+use Illuminate\View\Middleware\ShareErrorsFromSession;
+
+class AppPanelProvider extends PanelProvider
+{
+    public function panel(Panel $panel): Panel
+    {
+        return $panel
+            ->default()
+            ->id('app')
+            ->path('')
+            ->brandName(fn (): string => __('app.name'))
+            ->login()
+            ->databaseNotifications()
+            ->databaseNotificationsPolling('30s')
+            ->colors([
+                'primary' => Color::Teal,
+            ])
+            ->pages([
+                \Filament\Pages\Dashboard::class,
+            ])
+            ->renderHook(
+                PanelsRenderHook::AUTH_LOGIN_FORM_BEFORE,
+                fn (): View => view('filament.auth.locale-switcher'),
+            )
+            ->userMenuItems([
+                Action::make('locale_es')
+                    ->label(fn (): string => __('app.locale.spanish'))
+                    ->icon('heroicon-o-language')
+                    ->url(fn (): string => route('locale.switch', [
+                        'locale' => 'es',
+                        'redirect' => request()->getRequestUri(),
+                    ]))
+                    ->visible(fn (): bool => app()->getLocale() !== 'es'),
+                Action::make('locale_en')
+                    ->label(fn (): string => __('app.locale.english'))
+                    ->icon('heroicon-o-language')
+                    ->url(fn (): string => route('locale.switch', [
+                        'locale' => 'en',
+                        'redirect' => request()->getRequestUri(),
+                    ]))
+                    ->visible(fn (): bool => app()->getLocale() !== 'en'),
+            ])
+            ->discoverResources(in: app_path('Filament/Resources'), for: 'App\Filament\Resources')
+            ->discoverPages(in: app_path('Filament/Pages'), for: 'App\Filament\Pages')
+            ->discoverWidgets(in: app_path('Filament/Widgets'), for: 'App\Filament\Widgets')
+            ->widgets([
+                AccountWidget::class,
+            ])
+            ->middleware([
+                SecurityHeaders::class,
+                DisableBladeIconComponents::class,
+                EncryptCookies::class,
+                AddQueuedCookiesToResponse::class,
+                StartSession::class,
+                SetLocale::class,
+                ShareErrorsFromSession::class,
+                PreventRequestForgery::class,
+                AuthenticateSession::class,
+                SubstituteBindings::class,
+                DispatchServingFilamentEvent::class,
+            ])
+            ->authMiddleware([
+                Authenticate::class,
+            ]);
+    }
+}
