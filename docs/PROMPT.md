@@ -78,6 +78,7 @@ El usuario necesita saber de forma **objetiva** si está progresando hacia el pu
 | `checklist` | % de ítems completados con umbrales | "Temario de Kubernetes: ≥ 90 % pasa, ≥ 60 % parcial" |
 | `ai_rubric` | Puntuación de la IA con rúbrica fija y versionada, sobre una respuesta del usuario | "Respuesta de system design ≥ 3.5/5 en la rúbrica" |
 | `exam_score` | Resultado de un autoexamen del módulo de exámenes (0.12) en uno o varios temas | "Autoexamen adaptativo de Linux avanzado ≥ 75 % (parcial ≥ 60 %)" o "dominio de Kubernetes ≥ nivel 3" |
+| `srs` | Estado y madurez de las tarjetas de repaso (FSRS-6) del usuario, filtrable por mazo, tema u objetivo | "0 repasos pendientes hoy", "≥ 40 tarjetas del mazo GitOps en estado review", "retención real de 7 días ≥ 85 %", "≥ 80 % del vocabulario del puesto con retrievability ≥ 0.9" |
 
 **b) Reglas de veredicto** (configurables; valores por defecto):
 - `PASS = 1`, `PARTIAL = 0.5`, `FAIL = 0`. Lo no evaluado al cierre del periodo cuenta como **FAIL**.
@@ -158,7 +159,8 @@ Cada cuestionario muestra su avance ("Autoevaluación: 14/22 requisitos") y alim
 - **Brecha** = max(0, nivel objetivo − nivel actual) × peso.
 - **Índice de preparación** (0–100 %) = cobertura ponderada de requisitos, con penalización fuerte si queda algún imprescindible por debajo de un nivel mínimo. La fórmula es visible en la UI.
 - Además, **cobertura narrativa**: % de requisitos imprescindibles que tienen al menos una historia STAR o un proyecto que los demuestre.
-- **Dos dimensiones por habilidad**: el **nivel de experiencia** (0–4, lo que has hecho; sube con evidencia) y el **dominio de conocimiento** (0–100 %, lo que sabes responder; sale de los autoexámenes de 0.12). Una entrevista técnica mide sobre todo el segundo, así que el índice de preparación usa los dos (ponderación configurable).
+- **Dos dimensiones por habilidad**: el **nivel de experiencia** (0–4, lo que has hecho; sube con evidencia) y el **dominio de conocimiento** (0–100 %, lo que sabes responder; sale de los autoexámenes de 0.12 y de la memoria por tema de las tarjetas de la Fase 8C). Una entrevista técnica mide sobre todo el segundo, así que el índice de preparación usa los dos (ponderación configurable).
+- **Memoria por tema** (Fase 8C): retrievability media de las tarjetas del tema × cobertura (tarjetas en review / total). Se combina con los autoexámenes para el dominio de conocimiento, con pesos configurables (por defecto: exámenes 60 %, tarjetas 40 %).
 
 ### 0.12 Banco de preguntas y autoexámenes (módulo central)
 El usuario quiere **examinarse por temas** (Linux básico/intermedio/avanzado, storage, sistemas de archivos, Ceph, protocolos de red, Ansible, Kubernetes, AWS, Azure, GCP, arquitectura de sistemas…) y que el sistema le **gradúe el nivel** de sus respuestas.
@@ -200,7 +202,7 @@ El usuario quiere **examinarse por temas** (Linux básico/intermedio/avanzado, s
 **e) Modos de examen**
 | Modo | Descripción | Requiere IA |
 |---|---|---|
-| **Práctica / tarjetas** | Una pregunta cada vez, ver respuesta, autocalificarse (Otra vez / Difícil / Bien / Fácil); alimenta la repetición espaciada (algoritmo FSRS o SM-2) | No |
+| **Práctica / tarjetas** | Una pregunta cada vez, ver respuesta, autocalificarse (Otra vez / Difícil / Bien / Fácil); alimenta el motor único de repetición espaciada **FSRS-6** | No |
 | **Examen fijo** | Temas, dificultad, nº de preguntas y tiempo límite; preguntas aleatorias evitando las vistas recientemente | No (solo objetivas) / Sí (abiertas) |
 | **Examen adaptativo** | Empieza en el nivel estimado del usuario en ese tema; 2 respuestas buenas seguidas → sube de dificultad, 1 mala → baja; termina por nº de preguntas, tiempo o cuando la estimación se estabiliza. Resultado: **nivel estimado por tema con su confianza** | Sí (para abiertas) |
 | **Examen del objetivo** | Mezcla de temas ponderada por los requisitos imprescindibles del puesto objetivo | Recomendada |
@@ -363,7 +365,7 @@ El usuario quiere **examinarse por temas** (Linux básico/intermedio/avanzado, s
 - **`exam_sessions`**: `user_id`, `target_id` (nullable), `mode`, `topics`, `difficulty_range`, `language`, `question_count`, `time_limit_minutes`, `started_at`, `finished_at`, `score`, `estimated_levels` (jsonb por tema), `ai_used` (bool).
 - **`exam_answers`**: `exam_session_id`, `bank_question_id`, `answer`, `is_correct` (objetivas), `self_grade` (modo tarjeta), `ai_score` (0–5), `rubric_breakdown`, `covered_points`, `missing_points`, `misconceptions`, `follow_ups` (jsonb: repreguntas y respuestas), `time_spent_seconds`, `difficulty_at_time`.
 - **`topic_mastery`**: `user_id`, `exam_topic_id`, `score` (0–100), `estimated_level`, `confidence`, `evidence_count`, `updated_at`; historial para la tendencia.
-- **`review_cards`** (repetición espaciada): `user_id`, `bank_question_id`, estado del algoritmo (estabilidad, dificultad, intervalo, `due_at`), `lapses`.
+- **`review_cards`** (repetición espaciada unificada; ver Fases 8B/8C): `user_id`, `reviewable_type`/`reviewable_id` (polimórfico: `bank_question` o `flashcard`), `state`, `stability`, `difficulty`, `due_at`, `last_review_at`, `reps`, `lapses`, `buried_until`. El único algoritmo es **FSRS-6**; no se implementa SM-2.
 - **`question_reports`**: el usuario marca una pregunta como incorrecta, obsoleta o ambigua → `needs_review`.
 
 Reutilizados de First 90 (mismo diseño): **`success_criteria`** (polimórfico, tipos de 0.7a), **`criterion_evidence`**, **`criterion_revisions`**, **`daily_logs`** (con `hours_spent`, `learned`, `blockers`, `energy`), **`daily_commitments`**, **`weekly_objectives`**, **`weekly_reviews`**, **`phase_gates`**, **`period_verdicts`**.
@@ -510,6 +512,353 @@ Reutilizados de First 90 (mismo diseño): **`success_criteria`** (polimórfico, 
    - Mañana: 1–3 compromisos con criterio "Hecho cuando…", sugeridos desde las tareas de la ruta; botón **"Bloquear el día"**.
    - Durante el día: registrar horas, adjuntar evidencia (repo, captura, nota).
    - Noche: cerrar el día → veredicto ✅ / 🟡 / ❌ con desglose + bitácora ligera (qué aprendí, bloqueos, energía).
+   - Encabezado: "Faltan 23 días para tu fecha objetivo · Fase: Práctica · Preparación: 64 %".
+5. **Revisión semanal** (cuestionario):
+   1. Veredicto de la semana primero (objetivos semanales, constancia, horas reales vs planificadas).
+   2. Brechas que se movieron esta semana (antes → después).
+   3. Análisis de causa de cada criterio fallido.
+   4. Opcional: `WeeklyCoach` (IA) resume la semana y sugiere ajustes (`proposed`).
+   5. **Re-planificar** si hace falta → nueva versión del plan con motivo; los veredictos pasados no cambian.
+   6. Fijar y bloquear los 3 objetivos de la semana siguiente.
+6. **Compuertas de fase** con criterios por defecto (editables antes de empezar la fase, bloqueados después):
+   | Compuerta | Criterios por defecto |
+   |---|---|
+   | Fin de **Diagnóstico** | Investigación revisada ≥ 80 %; requisitos aceptados; autoevaluación al 100 %; plan v1 comprometido |
+   | Fin de **Fundamentos** | Todas las brechas imprescindibles en nivel ≥ 1 y ≥ 50 % en nivel ≥ 2 |
+   | Fin de **Práctica** | ≥ 1 proyecto de portfolio publicado que cubra ≥ 3 imprescindibles; ≥ 80 % de imprescindibles en nivel objetivo o con estrategia aceptada |
+   | **Listo para aplicar** | Índice de preparación ≥ umbral (default 70 %); CV y carta adaptados con cobertura de palabras clave ≥ umbral; pitch de 60 s preparado |
+   | **Listo para entrevista técnica** | Cobertura narrativa ≥ 80 % de imprescindibles; ≥ 3 simulacros técnicos con media ≥ 3.5/5; **dominio ≥ 70 % en los temas de examen enlazados a los requisitos imprescindibles** (criterio `exam_score`); preguntas para el entrevistador preparadas; investigación de noticias de < 7 días |
+   - Revisión de compuerta: **avanzar**, **avanzar con deuda** (lo fallido pasa como tareas a la fase siguiente) o **extender** (re-planificar).
+7. **Calendario de veredictos** y **Scorecard** del objetivo (matriz día a día coloreada, % de días y semanas cumplidas, compuertas, proyección: "a este ritmo llegas a tu fecha objetivo con un índice de ~72 %").
+
+### Criterios de aceptación
+- [ ] Generar la ruta del objetivo demo con 10 h/semana y 6 semanas: si no cabe, la app lo dice y ofrece las 3 opciones.
+- [ ] Flujo diario completo con veredicto correcto y desglose.
+- [ ] Una compuerta muestra exactamente qué criterios faltan.
+- [ ] Re-planificar crea v2 con diff visible contra v1.
+
+---
+
+## FASE 8 — Preparación de entrevistas
+
+**Objetivo:** llegar a cada entrevista con historias, respuestas practicadas y feedback medible.
+
+### Tareas
+1. **Banco de preguntas** (`QuestionGenerator` + plantilla + debriefs): por categoría y vinculado a requisitos. Incluye preguntas específicas de la empresa (de su producto, stack, incidentes públicos o noticias) y **preguntas para hacer al entrevistador** basadas en la investigación.
+2. **Constructor de historias STAR** (cuestionario): parte de una experiencia del perfil, guía cada sección con preguntas, pide una métrica de resultado, y vincula requisitos y valores de la empresa. La IA puede pulir la redacción **sin añadir hechos**; un diff muestra qué cambió.
+3. **Matriz de cobertura**: requisitos imprescindibles × historias/proyectos. Huecos en rojo → tarea sugerida ("necesitas una historia de gestión de incidentes").
+4. **Práctica por pregunta**: el usuario responde (texto; voz en v2) → `AnswerEvaluator` puntúa con la **rúbrica versionada** de la plantilla, señala puntos esperados que faltaron, y lista las **afirmaciones no respaldadas por el perfil**. Historial de intentos con tendencia.
+5. **Simulacro de entrevista** (`Interviewer`):
+   - Configuración: tipo (recruiter, técnica, troubleshooting, system design, comportamiento, hiring manager), duración, idioma (por defecto el del proceso), dificultad, foco en brechas.
+   - Chat por turnos con repreguntas realistas, temporizador visible.
+   - Al terminar: scorecard por criterio de la rúbrica, 3 fortalezas, 3 mejoras, preguntas que conviene repetir (se añaden al banco).
+   - Cada simulacro puede ser un criterio `ai_rubric` de un compromiso o una compuerta.
+6. **Preparación de una entrevista concreta** (por `interview_round`): checklist generado (repasar investigación reciente, historias clave para ese tipo de ronda, preguntas para el entrevistador, logística), con re-investigación de noticias si la última tiene > 7 días.
+7. **Debrief posterior** (cuestionario): preguntas que hicieron (→ banco), qué salió bien y mal, sensación 1–5, siguientes pasos; genera tareas de refuerzo.
+
+### Criterios de aceptación
+- [ ] Una respuesta con una afirmación inventada (no está en el perfil) queda señalada por el evaluador.
+- [ ] Un simulacro de 20 min produce transcript + scorecard + preguntas al banco.
+- [ ] La matriz de cobertura muestra los huecos y genera tareas.
+
+---
+
+## FASE 8B — Banco de preguntas y autoexámenes
+
+**Objetivo:** un banco de preguntas grande y organizado por temas, con exámenes que gradúan el nivel del usuario, con o sin IA.
+
+> **Ajuste obligatorio por la Fase 8C:** `review_cards` nace ya **polimórfico** (`reviewable_type`/`reviewable_id`, valores `bank_question` y `flashcard`), no con `bank_question_id` fijo. El único motor de repetición espaciada es **FSRS-6**; se elimina la opción SM-2 y el `SpacedRepetitionScheduler` SM-2 de la Fase 2 se sustituye por `FsrsScheduler` con migración de datos. La 8B usa el mismo motor que las tarjetas y comparte "pendiente hoy". El motor, los parámetros y los vectores de prueba se completan/verifican en la 8C; la 8B no puede entregar una implementación SM-2.
+
+### Tareas
+1. **Árbol de temas** de 0.12b como seeder bilingüe, enlazado a la taxonomía de habilidades.
+2. **Sistema de importación** (`php artisan gmtj:questions:import {source}` y página de administración "Fuentes de preguntas"):
+   - Un **adaptador por fuente** (patrón Strategy) que lee el Markdown del repositorio, extrae pregunta, respuesta (si la hay), sección/tema y nivel, y lo mapea a `exam_topics`, dificultad y tipo.
+   - Fuentes fijadas a un **commit concreto** (`pinned_commit`); el comando `--update` muestra cuántas preguntas nuevas, cambiadas y eliminadas hay antes de aplicar.
+   - **Deduplicación** por `content_hash` normalizado (y por similitud con pgvector si está activo).
+   - Siempre se guarda la fuente, la licencia y el enlace exacto a la pregunta original, y la UI muestra la atribución junto a cada pregunta.
+   - **Antes de añadir cualquier fuente, el agente verifica su licencia** y la registra; las fuentes sin licencia explícita **no se importan**.
+3. **Fuentes iniciales** (verifica de nuevo la licencia en el momento de implementar):
+   | Fuente | Contenido útil | Licencia | Cómo se usa |
+   |---|---|---|---|
+   | `chassing/linux-sysadmin-interview-questions` | Linux por niveles (Simple / Medium / Hard / Expert), redes, MySQL, DevOps | Unlicense (dominio público) | Se puede **incluir en el repo** como seed; se permiten derivados (traducción, versión opción múltiple) |
+   | `trimstray/test-your-sysadmin-skills` | Linux, redes, seguridad, por niveles (Junior / Regular / Senior / Guru), muchas con respuesta | MIT | Se puede **incluir en el repo** manteniendo el aviso de copyright y la licencia; se permiten derivados |
+   | `donnemartin/system-design-primer` | Diseño de sistemas: conceptos y ejercicios con soluciones | CC BY 4.0 | Se puede incluir con atribución; se permiten derivados indicando los cambios |
+   | `bregman-arie/devops-exercises` | El más amplio: AWS, Kubernetes, Linux, Terraform, contenedores, seguridad, Ansible, GCP, Azure, CI/CD, Git, DNS, observabilidad… | **CC BY-NC-ND 3.0** (no comercial, sin obras derivadas) | **No se incluye en el repo.** Importador **opcional y desactivado por defecto**: al activarlo, la instancia del usuario lo descarga directamente de GitHub para **uso personal**, con atribución, **sin modificar el texto** (sin traducirlo ni convertirlo a opción múltiple) y **excluido de cualquier exportación**. La UI muestra un aviso con la licencia antes de activarlo. Las respuestas/explicaciones de IA van aparte, en `question_annotations` |
+3b. **Importar desde una URL o archivo del usuario** (página "Importar preguntas" en Filament + `php artisan gmtj:questions:import-url {url}`):
+   - Entradas aceptadas: URL de un repo de GitHub/GitLab (o de un archivo dentro), URL de un archivo crudo (`.md`, `.json`, `.yaml`, `.csv`, `.txt`), URL de una página web, o **subida de archivo** con los mismos formatos.
+   - **Detección de formato** y parser correspondiente:
+     | Formato | Cómo se extrae | IA |
+     |---|---|---|
+     | JSON / YAML / CSV con el **esquema de importación documentado** | Determinista | No |
+     | Markdown | Heurísticas: bloques `<details><summary>`, títulos como pregunta + párrafo como respuesta, listas numeradas, patrones `Q:`/`A:` o `Pregunta:`/`Respuesta:`, secciones como tema o nivel | No (IA opcional para mejorar el resultado) |
+     | Repo completo | Recorre los `.md`/`.json`/`.yaml` del repo (con límite de tamaño) y aplica lo anterior | No |
+     | HTML / texto libre | `QuestionExtractor` (IA) convierte el contenido en preguntas estructuradas; sin IA, se intenta la heurística de Markdown sobre el texto limpio | Recomendada |
+   - **Vista previa obligatoria** (cuestionario): nº de preguntas encontradas, muestra de 10, mapeo de temas sugerido (con creación de temas nuevos si no existen, 0.13), dificultad por defecto o por sección, duplicados detectados contra el banco, y casillas para elegir qué importar.
+   - **Licencia y uso**: el formulario pide la licencia del contenido (lista SPDX, "desconocida" o "solo uso personal"). Por defecto, todo lo importado por URL queda como `redistributable = false` y **se excluye de exports** salvo que la licencia lo permita. Se guarda la URL, la fecha y el hash del contenido para la atribución. El usuario es responsable de respetar los términos del sitio; la app muestra ese aviso.
+   - **Re-sincronizar**: botón por fuente que vuelve a descargar, compara (ETag/hash) y muestra qué preguntas son nuevas, cambiadas o eliminadas antes de aplicar.
+   - **Seguridad**: solo `http`/`https`; protección SSRF (bloquear IPs privadas, loopback, link-local y metadatos cloud, también tras redirecciones); timeout y tamaño máximo configurables; el contenido importado se **sanea** (sin HTML/JS ejecutable) antes de mostrarlo en Filament; descargas en cola, guardadas en `./data/question-sources/`.
+   - **Esquema de importación** documentado en `docs/QUESTION_IMPORT_FORMAT.md` con ejemplos en JSON, YAML y CSV, para que el usuario pueda preparar sus propios pools:
+     ```yaml
+     source: { name: "Mi pool de Ceph", license: "personal-use", url: "https://…" }
+     questions:
+       - topic: storage/ceph          # se crea si no existe
+         difficulty: 3                # 1–4
+         type: open                   # open|scenario|multiple_choice|multi_select|true_false|command|ordering|design
+         language: en
+         prompt: "How does CRUSH decide where to place an object?"
+         reference_answer: "…"
+         key_points: ["placement groups", "CRUSH map/rules", "failure domains"]
+         options: []                  # solo para preguntas de opciones
+         correct: []                  # índices, comandos aceptados u orden
+         tags: [ceph, storage]
+     ```
+4. **Banco propio original** para cubrir huecos (temas con pocas preguntas en las fuentes, como Ceph, protocolos de storage, sistemas de archivos, Azure y GCP):
+   - El agente redacta un **seed inicial original** (no copiado de webs ni de libros), ~20–40 preguntas por tema con dificultad, tipo, respuesta de referencia y puntos clave, en ES y EN. Incluye preguntas objetivas para que haya examen sin IA.
+   - Con IA: `QuestionGenerator` crea preguntas nuevas por tema y dificultad (con respuesta y puntos clave), que entran como `needs_review` y el usuario aprueba en lote.
+   - **No hacer scraping** de webs de preguntas de entrevista (normalmente tienen copyright); solo fuentes con licencia abierta o contenido original.
+5. **Navegador del banco**: tabla de Filament con filtros (tema, dificultad, tipo, fuente, con/sin respuesta, estado, falladas por mí), búsqueda de texto completo, vista de pregunta con respuesta oculta tras un botón, atribución y botón "reportar".
+6. **Cuestionario "Nuevo autoexamen"**: temas (selección múltiple en el árbol), modo (0.12e), dificultad o rango, nº de preguntas, tiempo límite, idioma, "solo preguntas que no he visto", "ligar a mi objetivo".
+7. **Pantalla de examen** (Livewire): una pregunta por pantalla, barra de progreso, temporizador, indicador de dificultad actual (en adaptativo), guardado automático, "no lo sé" (cuenta como fallo pero se registra aparte).
+8. **Corrección**:
+   - Objetivas → `ObjectiveGrader` (instantáneo, sin IA).
+   - Abiertas → `ExamEvaluator` en cola con la rúbrica; si no hay IA, se muestra la respuesta de referencia y el usuario se autocalifica.
+   - Repreguntas (con IA): hasta 2 por pregunta en modo adaptativo/entrevista; cuentan en la puntuación de profundidad.
+9. **Resultados**: puntuación global, puntuación y **nivel estimado por tema**, preguntas falladas con explicación, puntos que faltaron, errores conceptuales, recursos sugeridos y botón "crear tareas de refuerzo en mi ruta" (`proposed`). Las preguntas falladas pasan a la repetición espaciada.
+10. **Repaso diario** (FSRS-6, motor unificado): `review_cards` polimórfico para preguntas del banco y, cuando llegue la 8C, tarjetas didácticas. La cola "pendiente hoy" es única y suma ambos tipos; puede ser un compromiso diario con criterio `count` o `srs`.
+11. **Mapa de dominio**: heatmap temas × dificultad, tendencia por tema, temas más débiles y temas sin evaluar; enlace directo a "examinarme de esto".
+12. **Mantenimiento del banco con IA** (opcional): tarea que revisa preguntas marcadas o antiguas para detectar contenido obsoleto (ej. APIs de Kubernetes retiradas) y propone una anotación de corrección (nunca modifica el texto original de fuentes sin derivados).
+
+### Criterios de aceptación
+- [ ] Desde clon limpio, el banco trae las fuentes permisivas y el seed propio (cientos de preguntas) sin necesidad de red ni de IA.
+- [ ] Sin key de OpenRouter: examen fijo de preguntas objetivas corregido automáticamente, modo tarjeta con autocalificación y repetición espaciada funcionando.
+- [ ] Con key: examen adaptativo de "Linux avanzado" de 10 preguntas que sube y baja de dificultad, corrige abiertas con rúbrica y termina con un nivel estimado por tema.
+- [ ] Activar el importador de `devops-exercises` muestra el aviso de licencia, importa sin modificar el texto y esas preguntas no aparecen en ningún export.
+- [ ] Importar desde una URL de Markdown público y desde un archivo YAML con el esquema documentado: vista previa correcta, temas nuevos propuestos, duplicados detectados, importación selectiva.
+- [ ] Una URL a `http://169.254.169.254/` o a una IP privada es rechazada (test de SSRF), también si llega por redirección.
+- [ ] Al aprobar un tema nuevo detectado en un objetivo (ej. "Nomad"), se enlaza a la habilidad, se buscan preguntas existentes y, con IA, se generan preguntas para revisar.
+- [ ] Cada pregunta muestra su fuente, licencia y enlace original.
+- [ ] Un resultado de examen actualiza `topic_mastery`, el dominio de las habilidades enlazadas y el índice de preparación.
+- [ ] Tests de `ObjectiveGrader`, `AdaptiveSelector`, `MasteryCalculator`, `FsrsScheduler` (compartido con 8C; vectores obligatorios en 8C) y de cada adaptador de importación (con fixtures de Markdown).
+
+## FASE 8C — Tarjetas didácticas con FSRS-6 y motor de repaso unificado
+
+**Objetivo:** convertir la app en una plataforma de aprendizaje dirigido al puesto. Además de examinarse, el usuario estudia con tarjetas al estilo Anki, con **FSRS-6**, historial completo de memoria y estadísticas comparables a Anki. Debe llegar a cada candidatura dominando el vocabulario y los conceptos del puesto.
+
+> Dependencia: se implementa **después de la Fase 8B**. La 8B entrega el banco, el esquema polimórfico y el motor compartido; la 8C añade tarjetas, mazos, estudio, importación/exportación, estadísticas, semillas y optimizador. La 8C **no puede introducir SM-2**.
+
+### 1. Motor de repaso único
+
+- `review_cards` es **polimórfico**: `reviewable_type`/`reviewable_id` → `bank_question` o `flashcard`. Un solo motor para preguntas y tarjetas; "pendiente hoy" suma ambos.
+- Algoritmo único: **FSRS-6**. Se elimina SM-2 de la 8B y se reemplaza el `SpacedRepetitionScheduler` SM-2 de la Fase 2.
+- `FsrsScheduler`: servicio PHP puro, sin UI ni base de datos. Decide estado, estabilidad, dificultad, intervalo y vencimiento.
+- Portar la lógica de `open-spaced-repetition/py-fsrs` (MIT) conservando el aviso de copyright y la licencia si se copia código. Evaluar librerías PHP existentes, pero no aceptar una dependencia inmadura ni exigir PHP 8.5.
+- **Vectores de prueba obligatorios**: generar con py-fsrs, en un script fuera de la app, secuencias de repasos con estados e intervalos esperados; guardarlos como fixtures JSON y verificar que `FsrsScheduler` coincide. Sin vectores, la fase no está terminada.
+- Soportar:
+  - los **21 parámetros por defecto de FSRS-6**;
+  - retención deseada configurable (0.90 por defecto);
+  - pasos de aprendizaje y reaprendizaje;
+  - intervalo máximo;
+  - *fuzz* configurable;
+  - repaso adelantado o atrasado;
+  - **hora de corte del día** (04:00 por defecto, como Anki) en la zona horaria del usuario;
+  - migración de `review_cards` existentes y de su estado previo.
+- `review_logs` es **inmutable** y guarda el historial completo; nunca se reescribe.
+
+### 2. Entidades nuevas
+
+- **`decks`**: árbol (`parent_id`), `name`, `description`, `exam_topic_id`/`skill_id` (enlace al dominio), `target_id` nullable (mazo del puesto), `settings` (retención, nuevas/día, repasos/día, pasos, intervalo máximo; heredables del padre), `source` (`user`, `ai`, `seed`, `anki_import`, `file_import`), `license`, `redistributable`.
+- **`flashcards`**: `deck_id`, `type` (`basic`, `basic_reversed` → 2 tarjetas, `cloze` → una por `{{c1::…}}`, `type_in` → comparación con diff, `term` → término/definición), `front`, `back` (Markdown con código), `extra` (contexto, ejemplo, "por qué importa en una entrevista", términos relacionados), `media` en `./data/storage`, `tags`, `language`, `origin` (`user`, `ai_generated`, `from_question`, `from_target`, `imported`), `status` (`active`, `suspended`), `flag`.
+- **`review_cards`**: `state` (`new`, `learning`, `review`, `relearning`), `stability`, `difficulty`, `due_at`, `last_review_at`, `reps`, `lapses`, `buried_until`; además del polimorfismo.
+- **`review_logs`**: `review_card_id`, `rating` (1 Otra vez, 2 Difícil, 3 Bien, 4 Fácil), `state_before`, `stability_before/after`, `difficulty_before/after`, `elapsed_days`, `scheduled_days`, `duration_ms`, `reviewed_at`, `session_id`; inmutable.
+- **`fsrs_parameter_sets`**: usuario y opcionalmente mazo; `source` (`default`, `optimized`), `log_loss`/`rmse` antes/después, `reviews_used`, `created_at`, `active`.
+- **`study_sessions`**: inicio, fin, mazos, tarjetas vistas, aciertos, tiempo.
+
+### 3. Creación de tarjetas
+
+1. **Manual**: editor Filament con vista previa anverso/reverso y acción "crear otra".
+2. **"Aproximarme a un tema"** (cuestionario central):
+   - elegir/crear tema (stack dinámico 0.13 si no existe);
+   - nivel de partida: desde cero, algo sé, repaso para entrevista;
+   - con IA, `TopicMapper` genera el **mapa del tema**: conceptos ordenados por dependencia, glosario de 20–60 términos, herramientas, confusiones típicas y preguntas de entrevista;
+   - el usuario marca términos/conceptos;
+   - se genera un mazo con tarjetas `term`, `basic` y `cloze`, con ejemplo y "por qué importa";
+   - las nuevas se presentan en orden de dependencia;
+   - se enlazan recursos, tema de examen y opcionalmente una tarea de ruta ("Mazo de GitOps: 40 tarjetas en review antes del día X").
+   - **Sin IA**: mismo cuestionario con glosarios semilla.
+3. **Desde el banco**: "Convertir en tarjeta"; conversión automática opcional de falladas. Respetar licencias de 8B: fuentes sin derivados no se convierten; se enlazan como `bank_question` en el motor unificado.
+4. **Desde un objetivo**: "Crear mazo de vocabulario del puesto" con términos de la oferta, requisitos y stack investigado; mazo ligado a `target`.
+5. **Importar**:
+   - Anki `.apkg`/`.colpkg`: ZIP con SQLite (`collection.anki2`/`collection.anki21`); `collection.anki21b` con zstd solo si es viable, si no explicar exportación compatible o TSV. Importar notas, campos, tags, mazos, medios y opcionalmente `revlog`.
+   - CSV/TSV con mapeo de columnas y vista previa; Markdown; YAML/JSON ampliando `docs/QUESTION_IMPORT_FORMAT.md` con `flashcards:`.
+   - URL: reutilizar importador 8B (SSRF, vista previa, licencia).
+   - Mazos de terceros: `redistributable = false` por defecto y excluidos de exports.
+6. **Exportar**: TSV importable en Anki siempre; `.apkg` opcional con `genanki` desde el contenedor `srs-tools`.
+
+### 4. Pantalla de estudio (Livewire en Filament)
+
+- Elegir mazo, tema, objetivo en foco o "todo pendiente hoy".
+- Flujo: anverso → **Mostrar respuesta** (espacio) → **Otra vez / Difícil / Bien / Fácil** (1–4), mostrando el próximo intervalo en cada botón.
+- `type_in`: campo de respuesta y diff contra la respuesta correcta.
+- Deshacer último repaso, editar en línea, suspender, enterrar hasta mañana, marcar bandera y reportar.
+- Contadores nuevas/aprendiendo/repaso, tiempo por tarjeta, resumen final.
+- Responsive y botones grandes para estudiar desde móvil contra el servidor.
+- Límites diarios de nuevas y repasos por mazo, con herencia del padre.
+
+### 5. Contenido semilla original ES/EN
+
+- Glosarios/mazos redactados por el agente (no copiados de webs, libros ni AnkiWeb), 30–80 tarjetas cada uno: Linux, redes, contenedores, Kubernetes, GitOps, Terraform, Ansible, observabilidad, SRE, storage/Ceph, CI/CD y fundamentos AWS/Azure/GCP.
+- Opción bilingüe: término en inglés al anverso y explicación en español al reverso, o todo en un idioma.
+
+### 6. Estadísticas e historial
+
+- Heatmap de repasos por día y racha.
+- Retención real de tarjetas maduras frente a retención deseada.
+- Previsión de repasos a 30 días.
+- Tarjetas por estado, distribución de estabilidad/dificultad, retrievability media.
+- Tiempo por día y por mazo; filtros por mazo/tema/objetivo.
+- **Memoria por tema** = retrievability media × cobertura; se suma al dominio de conocimiento (0.11) con pesos configurables (exámenes 60 %, tarjetas 40 %).
+
+### 7. Optimizador FSRS opcional
+
+- Ajusta parámetros desde `review_logs`.
+- Contenedor `srs-tools` (Python) solo con perfil `optimizer`, sin arrancar por defecto; `fsrs-rs` para Python o `py-fsrs` si no es viable; incluye `genanki`.
+- Intercambio por archivos en `./data/srs/` (bind mount, sin volúmenes): app exporta logs CSV → contenedor escribe JSON con parámetros y métricas.
+- Mínimo configurable de repasos (1 000 por defecto). UI con métricas antes/después y activación versionada en `fsrs_parameter_sets`, con vuelta atrás.
+- `make optimize-srs`; job mensual opcional.
+
+### 8. Integración con el sistema
+
+- **Criterio `srs`** (0.7a): 0 pendientes hoy, ≥ 40 tarjetas en review, retención 7 días ≥ 85 %, ≥ 80 % del vocabulario con retrievability ≥ 0.9.
+- **"Hoy"**: tarjeta "Repaso pendiente: 34 (~12 min)" con botón para empezar; sugerida como compromiso.
+- **Compuertas**: "Listo para aplicar" añade ≥ 80 % del mazo de vocabulario en review; "Listo para entrevista técnica" usa memoria por tema + exámenes.
+- **Dashboard**: repasos de hoy, racha, retención real, memoria por tema del objetivo en foco, previsión.
+- **Ruta**: tareas tipo `flashcards` para crear/madurar un mazo; estimar minutos diarios de repaso y descontarlos de las horas del objetivo.
+- **Multiperfil/foco**: tarjetas, mazos e historial son del usuario; mazos con `target_id` se filtran por foco.
+- **Notificaciones**: recordatorio diario si hay pendientes (base de datos, email o ntfy).
+- **Exámenes ↔ tarjetas**: al fallar una pregunta, ofrecer crear/reactivar tarjetas de sus puntos clave; si hay memoria alta pero exámenes malos, avisar ("recuerdas los términos, pero no los aplicas: haz escenarios").
+
+### Criterios de aceptación
+
+- [ ] `FsrsScheduler` reproduce los vectores de py-fsrs (estados, estabilidad, dificultad e intervalos).
+- [ ] Estudiar un mazo de 20 tarjetas con teclado (espacio, 1–4), deshacer un repaso y comprobar historial y vencimientos.
+- [ ] "Aproximarme a GitOps" crea un mazo ordenado por dependencia con IA o con glosario semilla.
+- [ ] Importar un `.apkg` clásico con medios y tags; importar TSV con mapeo; exportar TSV e importarlo en Anki.
+- [ ] Preguntas del banco y tarjetas comparten motor y aparecen juntas en "pendiente hoy".
+- [ ] El criterio `srs` funciona en compromiso diario y en compuerta.
+- [ ] `srs-tools` solo arranca con su perfil, usa `./data/srs/` y no crea volúmenes.
+- [ ] Estadísticas verificadas con un seeder de 60 días de repasos simulados.
+- [ ] Todo traducido ES/EN.
+
+---
+## FASE 9 — Materiales de candidatura y seguimiento del proceso
+
+**Objetivo:** aplicar con materiales adaptados y no perder el hilo del proceso.
+
+### Tareas
+1. **`MaterialsWriter`** en el idioma del proceso:
+   - **CV adaptado**: reordena y redacta viñetas a partir **solo** del perfil; resalta lo relevante para los requisitos. Muestra un diff contra el CV base.
+   - **Cobertura de palabras clave**: % de requisitos/términos de la oferta presentes en el CV de forma honesta; lista de ausentes con "¿lo tienes de verdad? → añádelo al perfil" o "es una brecha".
+   - Carta de presentación, resumen de LinkedIn, pitch de 60 s, emails (aplicación, seguimiento, agradecimiento tras entrevista).
+   - Exportación a Markdown y PDF; versiones guardadas.
+2. **Pipeline**: tablero kanban de objetivos por estado; por aplicación, sus rondas con fechas, entrevistadores (solo nombre y cargo públicos), checklist, debrief y resultado.
+3. **Recordatorios de seguimiento**: si pasan N días sin respuesta tras aplicar o tras una entrevista, sugerir email de seguimiento.
+4. **Networking**: contactos vinculados a un objetivo (referidos, empleados con los que habló el usuario), con próxima acción.
+5. **Cierre del objetivo**: oferta / rechazo / retirada, con retrospectiva (qué funcionó, qué no, qué brechas quedaron). Las brechas y lecciones alimentan el perfil y los próximos objetivos.
+
+### Criterios de aceptación
+- [ ] El CV adaptado no contiene ningún dato que no esté en el perfil (test con un perfil controlado).
+- [ ] El kanban del pipeline refleja los cambios de estado y las rondas.
+
+---
+
+## FASE 10 — Dashboard, reportes y puente a First 90
+
+**Objetivo:** ver de un vistazo si se está llegando y llevarse el trabajo al nuevo puesto.
+
+### Tareas
+1. **Dashboard** (widgets de Filament, traducidos). Primera fila = **veredictos y preparación, no actividad**:
+   - Veredicto de ayer, proyección de la semana, compuerta actual, racha de días cumplidos.
+   - **Índice de preparación** del objetivo activo (con fórmula en tooltip) y su tendencia.
+   - Porcentajes de avance:
+     | Indicador | Cálculo |
+     |---|---|
+     | Tiempo hasta la fecha objetivo | días transcurridos / días totales |
+     | Requisitos imprescindibles cubiertos | en nivel objetivo / total |
+     | Brechas cerradas | brechas en 0 / brechas iniciales (ponderado) |
+     | Plan vs real | tareas al día / tareas que deberían estar hechas |
+     | Horas | horas reales / horas planificadas (semana y acumulado) |
+     | Investigación revisada | hallazgos revisados / total |
+     | Cobertura narrativa | imprescindibles con historia o proyecto / total |
+     | Simulacros | media de puntuación de los últimos 5 y tendencia |
+     | Dominio por temas | media de `topic_mastery` en los temas ligados al objetivo; mini-heatmap temas × dificultad |
+     | Repaso espaciado | tarjetas pendientes hoy y % de repasos al día |
+     | Exámenes | nº de autoexámenes de la semana y tendencia de puntuación |
+     | Constancia | días cumplidos / días de estudio; semanas cumplidas / semanas cerradas |
+     | **Preparación global** | índice ponderado configurable de lo anterior |
+   - Gasto de IA del mes vs presupuesto.
+   - Cuestionarios pendientes con botón para continuarlos.
+   - Si hay varios objetivos: tabla comparativa (preparación, fecha, estado del pipeline).
+2. **Reportes** (Markdown/PDF, en ES o EN): informe de la empresa, análisis de brechas, plan de preparación, reporte semanal, retrospectiva del objetivo.
+3. **Exportar / importar** un objetivo en JSON (portabilidad y backup).
+4. **Puente a First 90**: al marcar un objetivo como `accepted`, exportar un JSON compatible con la importación de First 90, con: investigación confirmada de la empresa, personas conocidas en el proceso (como stakeholders iniciales), brechas pendientes (como preguntas y metas de aprendizaje propuestas), lo que se dijo en las entrevistas sobre expectativas del rol (como contexto para la conversación de expectativas con el jefe) y el stack detectado (como áreas de diagnóstico). Documenta el formato en `docs/EXPORT_FORMAT.md`.
+
+### Criterios de aceptación
+- [ ] Cada porcentaje del dashboard tiene un test con el seeder de demo.
+- [ ] El export a First 90 valida contra un esquema JSON documentado.
+- [ ] Los reportes salen en ES y EN.
+
+---
+
+## FASE 11 — Notificaciones, backups, seguridad y documentación
+
+### Tareas
+1. **Cierre automático de periodos** (jobs idempotentes, zona horaria del usuario, ventana de gracia).
+2. **Recordatorios**: compromisos del día sin definir; criterios sin evidencia a X horas del cierre; revisión semanal; fecha límite de aplicación cercana; entrevista en 48 h (con checklist); seguimiento pendiente; presupuesto de IA al 80 %.
+   - Canales: notificaciones de base de datos de Filament (siempre), email SMTP y **ntfy** o webhook (opcionales).
+3. **Backups** con `spatie/laravel-backup` (DB + archivos) escritos en `./data/backups/` (directorio del host, nunca un volumen), retención configurable, `make backup`, restauración documentada y probada. Documentar también el backup "en frío": parar los contenedores y copiar o sincronizar `./data/` completo (ej. con `rsync` o `restic` desde el host). Los backups contienen la API key cifrada: documentar que sin `APP_KEY` no se puede descifrar.
+4. **Seguridad**: MFA de Filament, rate limiting en login, cabeceras de seguridad, guía de reverse proxy con TLS (Traefik / Caddy / Nginx Proxy Manager) y `TRUSTED_PROXIES`. Revisión de que los prompts no incluyen datos privados (test).
+5. **Calidad**: cobertura ≥ 80 % en servicios de dominio, paridad de traducciones ES/EN (UI, plantillas, prompts), Pint y Larastan limpios, CI (GitHub Actions) sin llamadas reales a la IA.
+6. **Documentación** (`docs/`): `README.md` (instalación en 3 comandos, configuración de OpenRouter, costes aproximados, actualización, backup/restore), `USER_GUIDE.md` (del primer objetivo a la oferta), `TEMPLATES.md`, `QUESTION_IMPORT_FORMAT.md`, `PROMPTS.md` (cómo están versionados y cómo cambiarlos), `ARCHITECTURE.md`, `EXPORT_FORMAT.md`.
+
+### Criterios de aceptación
+- [ ] Restaurar un backup en otra instancia siguiendo solo la documentación.
+- [ ] Notificación ntfy de prueba recibida.
+- [ ] CI en verde.
+
+---
+
+## Anexo A — Flujo de uso esperado
+
+| Momento | Qué hace el usuario en la app |
+|---|---|
+| Una vez | Completa "Mi perfil", sube CV, revisa habilidades sugeridas, configura OpenRouter y presupuesto |
+| Día 0 del objetivo | Crea el objetivo pegando la oferta; lanza la investigación |
+| Días 1–3 | Revisa hallazgos; acepta requisitos; se autoevalúa; ve brechas e índice de preparación |
+| Día 3–4 | Genera la ruta según sus horas y su fecha; la compromete (v1) |
+| Cada día | Compromisos con criterio → bloquea → evidencia → cierre con veredicto |
+| Cada semana | Veredicto semanal → brechas que se movieron → re-planifica si hace falta → 3 objetivos nuevos |
+| Fase Práctica | Laboratorios y proyecto de portfolio con evidencia pública |
+| Desde el día 1 | Autoexamen adaptativo de los temas del puesto para medir el punto de partida; repaso diario de tarjetas |
+| Fase Entrevistas | Historias STAR, matriz de cobertura, práctica por pregunta, simulacros, exámenes de los temas débiles |
+| Compuerta "Listo para aplicar" | CV y carta adaptados, cobertura de palabras clave, aplica |
+| Cada entrevista | Checklist previo + noticias recientes → entrevista → debrief |
+| Oferta aceptada | Retrospectiva + export a **First 90** |
+
+## Anexo B — Reglas para el agente
+- Si una instrucción choca con la versión real de una librería o de la API de OpenRouter, **prioriza la documentación oficial** y explica el cambio.
+- No añadas dependencias pesadas sin justificarlas.
+- No avances de fase por tu cuenta: termina, reporta y espera confirmación.
+- Si algo es ambiguo, propón 2 opciones con trade-offs y elige una razonable por defecto.
+- Toda pantalla, widget, notificación, reporte, plantilla y prompt nuevo se entrega en ES y EN.
+- `VerdictEngine`, `GapCalculator`, `ReadinessIndex` y el filtro de privacidad de la IA son componentes críticos: todo cambio con tests.
+- Nada generado por IA se guarda como definitivo sin pasar por el usuario.
+- Nunca inventar experiencia del usuario ni datos de la empresa sin fuente.
+- **Docker sin volúmenes**: cualquier servicio nuevo que necesite persistencia usa un subdirectorio de `./data/` como bind mount. Si una imagen declara `VOLUME`, monta esa ruta exacta para evitar volúmenes anónimos.
+- **Stack abierto**: no codifiques listas cerradas de tecnologías; todo nuevo tema o habilidad entra por base de datos, plantillas o el flujo de 0.13.
+- **Licencias del banco de preguntas**: verificar la licencia de cada fuente antes de importarla; respetar atribución; no incluir en el repo ni exportar contenido con licencia no comercial o sin derivados; no modificar el texto de fuentes sin derivados; no hacer scraping de webs sin licencia abierta. Las preguntas que redactes tú deben ser originales.
+- **FSRS-6**: un solo motor para banco y tarjetas; no SM-2. Si se porta código de py-fsrs (MIT), conservar copyright y licencia. Los vectores de prueba generados con py-fsrs son obligatorios antes de cerrar la 8C.
+- **Anki/importaciones**: los mazos de terceros entran con `redistributable=false` y no salen en exports; respetar licencias y no convertir contenido sin derivados.
+- El orden de fases es: 1 → 2 → 3 → 4 → 5 → 6 → 7 → 8 → **8B** → **8C** → 9 → 10 → 11. La parte sin IA de la 8B (banco, preguntas objetivas) puede adelantarse justo después de la Fase 3 si el usuario lo pide; la 8C (tarjetas/FSRS) requiere la 8B.
 
 ---
 
