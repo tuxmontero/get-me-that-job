@@ -12,6 +12,7 @@
 | `worker` | misma imagen que `app` | Cola `ai,default` |
 | `scheduler` | misma imagen que `app` | `schedule:work` |
 | `test` (perfil) | build con `INSTALL_DEV=true` | Pest, Pint y Larastan |
+| `srs-tools` (perfil `optimizer`) | Python + PyTorch CPU | Optimizador FSRS y genanki |
 | `mailpit` (perfil `dev`) | `axllent/mailpit` | Correo local |
 
 ## Persistencia
@@ -24,7 +25,8 @@ Regla dura: **no hay volúmenes de Docker**. `docker-compose.yml` no tiene una s
 - `./data/logs` → `storage/logs` (PUID/PGID)
 - `./data/logs/nginx` → `/var/log/nginx`
 - `./data/questions-sources` → descargas de fuentes de preguntas
-- `./data/backups` → copias de seguridad
+- `./data/backups` → copias de seguridad (spatie/laravel-backup)
+- `./data/srs` → intercambio con el perfil `optimizer`
 
 PostgreSQL y Redis declaran `VOLUME` en sus imágenes; montar exactamente esas rutas evita volúmenes anónimos. `make verify-no-volumes` comprueba que no exista ningún volumen del proyecto.
 

@@ -3,7 +3,7 @@ COMPOSE := docker compose
 TEST := $(COMPOSE) --profile test run --rm test
 DATA_DIR := data
 
-.PHONY: help init up down restart build logs shell artisan test pint stan build-test fresh demo taxonomy backup restore verify-no-volumes versions optimize-srs
+.PHONY: help init up down restart build logs shell artisan test pint stan coverage build-test fresh demo taxonomy backup backup-sql backup-list backup-clean restore verify-no-volumes versions optimize-srs
 
 help:
 	@echo "Get Me That Job - available commands"
@@ -15,11 +15,14 @@ help:
 	@echo "  make test     Run Pest inside the test container"
 	@echo "  make pint     Run Laravel Pint"
 	@echo "  make stan     Run Larastan"
+	@echo "  make coverage Run tests with domain coverage (pcov)"
 	@echo "  make fresh    Drop and recreate the database, then seed"
 	@echo "  make demo     Add the demo profile, target, plan and verdicts"
 	@echo "  make taxonomy Sync skills from the shipped templates"
-	@echo "  make backup   Dump PostgreSQL into ./data/backups"
-	@echo "  make restore FILE=data/backups/...  Restore a gzip PostgreSQL dump"
+	@echo "  make backup   Run spatie/laravel-backup into ./data/backups"
+	@echo "  make backup-sql  Generate a gzip PostgreSQL dump"
+	@echo "  make backup-list / backup-clean  Inspect or prune backups"
+	@echo "  make restore FILE=...  Restore a gzip SQL dump"
 	@echo "  make verify-no-volumes  Assert Docker created no project volumes"
 	@echo "  make optimize-srs USER=email  Optimize FSRS parameters via the optimizer profile"
 
@@ -57,6 +60,9 @@ pint: build-test
 stan: build-test
 	$(TEST) vendor/bin/phpstan analyse --memory-limit=1G $(ARGS)
 
+coverage: build-test
+	$(TEST) php -d pcov.enabled=1 artisan test --coverage --min=80
+
 optimize-srs:
 	@test -n "$(USER)" || (echo "Usage: make optimize-srs USER=you@example.com" && exit 1)
 	@mkdir -p $(DATA_DIR)/srs
@@ -78,8 +84,18 @@ taxonomy:
 
 backup:
 	@mkdir -p $(DATA_DIR)/backups
-	$(COMPOSE) exec -T db sh -c 'pg_dump -U "$$POSTGRES_USER" -d "$$POSTGRES_DB"' | gzip > "$(DATA_DIR)/backups/gmtj-$$(date +%Y%m%d-%H%M%S).sql.gz"
+	$(COMPOSE) exec app php artisan backup:run
+
+backup-sql:
+	@mkdir -p $(DATA_DIR)/backups
+	$(COMPOSE) exec -T db sh -c 'pg_dump -U "$POSTGRES_USER" -d "$POSTGRES_DB"' | gzip > "$(DATA_DIR)/backups/gmtj-$(date +%Y%m%d-%H%M%S).sql.gz"
 	@ls -lh $(DATA_DIR)/backups | tail -1
+
+backup-list:
+	$(COMPOSE) exec app php artisan backup:list
+
+backup-clean:
+	$(COMPOSE) exec app php artisan backup:clean
 
 restore:
 	@test -n "$(FILE)" || (echo "Usage: make restore FILE=data/backups/gmtj-YYYYmmdd-HHMMSS.sql.gz" && exit 1)

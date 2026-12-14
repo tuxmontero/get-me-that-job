@@ -16,6 +16,7 @@ x-app-base: &app-base
     - ${DATA_DIR:-./data}/storage:/var/www/html/storage/app
     - ${DATA_DIR:-./data}/logs:/var/www/html/storage/logs
     - ${DATA_DIR:-./data}/srs:/var/www/srs
+    - ${DATA_DIR:-./data}/backups:/var/www/backups
 
 x-app-depends: &app-depends
   db:

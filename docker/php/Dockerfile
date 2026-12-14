@@ -17,14 +17,14 @@ ARG PUID=1000
 ARG PGID=1000
 
 RUN apk add --no-cache \
-        postgresql-libs libzip icu-libs libpng libjpeg-turbo freetype oniguruma libxml2 curl tzdata \
+        postgresql-libs postgresql-client libzip icu-libs libpng libjpeg-turbo freetype oniguruma libxml2 curl tzdata \
         poppler-utils \
     && apk add --no-cache --virtual .build-deps \
         $PHPIZE_DEPS postgresql-dev libzip-dev icu-dev libpng-dev libjpeg-turbo-dev freetype-dev oniguruma-dev libxml2-dev sqlite-dev \
     && docker-php-ext-configure gd --with-freetype --with-jpeg \
     && docker-php-ext-install -j"$(nproc)" pdo_pgsql pdo_sqlite intl zip bcmath gd opcache pcntl \
-    && printf "\n" | pecl install redis \
-    && docker-php-ext-enable redis \
+    && printf "\n" | pecl install redis pcov \
+    && docker-php-ext-enable redis pcov \
     && apk del .build-deps \
     && rm -rf /tmp/pear
 

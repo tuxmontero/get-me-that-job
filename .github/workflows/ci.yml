@@ -1,0 +1,61 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      APP_ENV: testing
+      APP_KEY: base64:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=
+      APP_TIMEZONE: Europe/Amsterdam
+      DB_CONNECTION: sqlite
+      DB_DATABASE: ':memory:'
+      CACHE_STORE: array
+      QUEUE_CONNECTION: sync
+      SESSION_DRIVER: array
+      MAIL_MAILER: array
+      OPENROUTER_API_KEY: ''
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: intl, pdo_sqlite, sqlite3, zip, gd, bcmath, pcntl, mbstring, dom, fileinfo
+          coverage: pcov
+          tools: composer:v2
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: src/package-lock.json
+      - name: Install PHP dependencies
+        working-directory: src
+        run: composer install --prefer-dist --no-interaction --no-progress
+      - name: Install front-end dependencies
+        working-directory: src
+        run: npm ci --no-audit --no-fund
+      - name: Build assets
+        working-directory: src
+        run: npm run build
+      - name: Prepare environment
+        working-directory: src
+        run: |
+          cp .env.example .env
+          php artisan key:generate --force
+      - name: Tests
+        working-directory: src
+        run: php artisan test
+      - name: Domain coverage
+        working-directory: src
+        run: php -d pcov.enabled=1 artisan test --coverage --min=80
+      - name: Pint
+        working-directory: src
+        run: vendor/bin/pint --test
+      - name: Larastan
+        working-directory: src
+        run: vendor/bin/phpstan analyse --memory-limit=1G

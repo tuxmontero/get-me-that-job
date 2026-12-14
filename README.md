@@ -36,8 +36,11 @@ Requisitos: Docker y Docker Compose v2.
 
 ```bash
 cp .env.example .env
-docker compose up -d
+make init
+make up
 ```
+
+Los tres pasos dejan la app lista en `http://localhost:8091`. `make init` crea `./data/` con los permisos correctos y `make up` construye y arranca los contenedores.
 
 La aplicación queda en **http://localhost:8091**. El administrador inicial se crea a partir de `ADMIN_NAME`, `ADMIN_EMAIL` y `ADMIN_PASSWORD` del `.env`. Cambia la contraseña antes de exponer la aplicación.
 
@@ -50,6 +53,21 @@ No configures `OPENROUTER_API_KEY`: el login, el perfil, el alta de objetivos y 
 ### Con IA
 
 Introduce la clave en Ajustes → IA (se guarda cifrada) o define `OPENROUTER_API_KEY` en el entorno. La clave nunca se muestra completa ni se escribe en logs.
+
+**Costes**: el presupuesto mensual por defecto es configurable (`AI_MONTHLY_BUDGET_USD`, por defecto 10 USD) y cada ejecución registra modelo, tokens y coste. El catálogo usa los precios publicados por OpenRouter; los modelos gratuitos o `openrouter/auto` pueden variar. Sin clave no hay ningún coste de IA.
+
+### Notificaciones
+
+Las notificaciones de Filament se guardan siempre en la app. En **Notificaciones** puedes activar email SMTP, ntfy (topic) y webhook. El scheduler cierra periodos y envía recordatorios cada hora; `make artisan ARGS='gmtj:notify:test 1'` envía una prueba.
+
+### Actualizar
+
+```bash
+git pull
+make up
+```
+
+Las migraciones nuevas se aplican al arrancar el contenedor `app`. No borres `./data/`: ahí viven base de datos, `APP_KEY`, CVs, evidencias y backups.
 
 ## Persistencia y backups
 
@@ -67,10 +85,24 @@ Todo vive en `./data/`:
 No hay volúmenes de Docker. `docker compose down && docker compose up -d` conserva los datos; borrar `./data/` equivale a una instalación limpia.
 
 ```bash
-make backup   # dump de PostgreSQL en ./data/backups
+make backup        # spatie/laravel-backup: DB + storage en ./data/backups
+make backup-list   # lista backups
+make backup-clean  # aplica la retención configurada
+make backup-sql    # dump SQL comprimido alternativo
+make restore FILE=data/backups/gmtj-YYYYmmdd-HHMMSS.sql.gz
 ```
 
-Para un backup completo en frío: `docker compose down`, copia `./data/` con `rsync` o `restic`, y vuelve a levantar.
+Restauración desde un backup de spatie:
+
+```bash
+docker compose exec app php artisan backup:restore --disk=backups
+```
+
+El comando es interactivo y pide elegir el backup y la base de datos. Para otra instancia: copia el archivo a `./data/backups`, arranca la app con la misma `APP_KEY` y ejecuta el comando.
+
+**Backup en frío**: `docker compose down`, copia o sincroniza `./data/` completo con `rsync` o `restic`, y vuelve a levantar con `make up`.
+
+**APP_KEY**: los backups contienen la clave de OpenRouter cifrada. Sin la `APP_KEY` original no se puede descifrar; guárdala junto al backup en un lugar seguro. Procedimiento completo en [`docs/BACKUP.md`](docs/BACKUP.md).
 
 En SELinux hay que añadir el sufijo `:z` a los bind mounts (documentado en `docs/ARCHITECTURE.md`).
 
@@ -87,6 +119,7 @@ make pint      # Laravel Pint
 make stan      # Larastan nivel 6
 make fresh     # migrar desde cero y sembrar (destructivo)
 make backup
+make backup-list
 make restore FILE=data/backups/gmtj-YYYYmmdd-HHMMSS.sql.gz
 make verify-no-volumes
 make versions
@@ -115,3 +148,5 @@ Fase 8C completada: tarjetas didácticas y mazos, FSRS-6 validado con vectores p
 Fase 9 completada: materiales de candidatura con CV adaptado y guard de hechos, cobertura de requisitos, Markdown/PDF, pipeline kanban con rondas y recordatorios, contactos de networking y cierre con retrospectiva.
 
 Fase 10 completada: dashboard con 13 indicadores y comparativa multiobjetivo, reportes ES/EN en Markdown/PDF, backup/importación JSON de objetivos y puente validado a First 90.
+
+Fase 11 completada: cierre automático de periodos, recordatorios con base de datos/email/ntfy/webhook, backups spatie, MFA TOTP, cabeceras y reverse proxy documentados, CI y documentación operativa.

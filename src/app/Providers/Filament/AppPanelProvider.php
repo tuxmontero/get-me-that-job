@@ -7,6 +7,7 @@ use App\Filament\Pages\AiUsage;
 use App\Http\Middleware\SecurityHeaders;
 use App\Http\Middleware\SetLocale;
 use Filament\Actions\Action;
+use Filament\Auth\MultiFactor\App\AppAuthentication;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
@@ -35,6 +36,7 @@ class AppPanelProvider extends PanelProvider
             ->path('')
             ->brandName(fn (): string => __('app.name'))
             ->login()
+            ->multiFactorAuthentication([AppAuthentication::make()->recoverable()])
             ->databaseNotifications()
             ->databaseNotificationsPolling('30s')
             ->colors([

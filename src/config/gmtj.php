@@ -60,6 +60,11 @@ return [
         'weeks_per_month' => 4.345,
     ],
 
+    'periods' => [
+        'grace_hours' => (int) env('PERIOD_GRACE_HOURS', 24),
+        'reminder_hours_before_close' => (int) env('REMINDER_HOURS_BEFORE_CLOSE', 4),
+    ],
+
     'follow_up' => [
         'application_days' => (int) env('FOLLOW_UP_APPLICATION_DAYS', 7),
         'interview_days' => (int) env('FOLLOW_UP_INTERVIEW_DAYS', 2),
