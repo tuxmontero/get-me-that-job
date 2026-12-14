@@ -111,3 +111,5 @@ Cambio transversal aplicado: múltiples perfiles por usuario, hechos compartidos
 Fase 8B completada: banco FSRS-6, tarjetas de preguntas, exámenes fijos/adaptativos, estudio con repaso, corrección de abiertas con IA, importación segura y semillas.
 
 Fase 8C completada: tarjetas didácticas y mazos, FSRS-6 validado con vectores py-fsrs, estudio con teclado y deshacer, importación Anki/TSV/JSON/YAML, exportación TSV, estadísticas de memoria, criterio `srs`, parámetros optimizados y perfil `srs-tools`.
+
+Fase 9 completada: materiales de candidatura con CV adaptado y guard de hechos, cobertura de requisitos, Markdown/PDF, pipeline kanban con rondas y recordatorios, contactos de networking y cierre con retrospectiva.

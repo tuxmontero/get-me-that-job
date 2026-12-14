@@ -87,6 +87,15 @@ return [
         'activate' => 'Activar',
         'edit' => 'Editar',
         'change_status' => 'Cambiar estado',
+        'close' => 'Cerrar con retrospectiva',
+    ],
+    'closure' => [
+        'heading' => 'Retrospectiva del objetivo',
+        'description' => 'Qué funcionó, qué no y qué brechas quedan para el próximo objetivo.',
+        'what_worked' => 'Qué funcionó',
+        'what_failed' => 'Qué no funcionó',
+        'gaps' => 'Brechas que quedaron',
+        'lessons' => 'Lecciones',
     ],
     'empty' => [
         'heading' => 'Todavía no tienes objetivos',
@@ -182,6 +191,7 @@ return [
     'notifications' => [
         'updated' => 'Objetivo actualizado.',
         'status_changed' => 'Estado del objetivo actualizado.',
+        'closed' => 'Objetivo cerrado con retrospectiva.',
     ],
     'switcher' => [
         'label' => 'Objetivo activo',

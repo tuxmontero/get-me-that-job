@@ -60,6 +60,8 @@ class Target extends Model implements HasSuccessCriteria
             'weekly_hours' => 'float',
             'weekly_hours_allocation' => 'float',
             'research_requested' => 'boolean',
+            'closed_at' => 'datetime',
+            'retrospective' => 'array',
         ];
     }
 

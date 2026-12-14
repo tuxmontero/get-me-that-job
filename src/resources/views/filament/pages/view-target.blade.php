@@ -254,6 +254,25 @@
             </div>
 
             <div x-show="tab === 'history'" x-cloak>
+                @if (is_array($target->retrospective))
+                    <x-filament::section :heading="__('targets.closure.heading')" :description="__('targets.closure.description')">
+                        <div style="display: grid; gap: .6rem; font-size: .82rem;">
+                            @if (filled($target->retrospective['what_worked'] ?? null))
+                                <div><strong>{{ __('targets.closure.what_worked') }}:</strong> {{ $target->retrospective['what_worked'] }}</div>
+                            @endif
+                            @if (filled($target->retrospective['what_failed'] ?? null))
+                                <div><strong>{{ __('targets.closure.what_failed') }}:</strong> {{ $target->retrospective['what_failed'] }}</div>
+                            @endif
+                            @if (($target->retrospective['gaps'] ?? []) !== [])
+                                <div><strong>{{ __('targets.closure.gaps') }}:</strong> {{ implode(', ', $target->retrospective['gaps']) }}</div>
+                            @endif
+                            @if (filled($target->retrospective['lessons'] ?? null))
+                                <div><strong>{{ __('targets.closure.lessons') }}:</strong> {{ $target->retrospective['lessons'] }}</div>
+                            @endif
+                        </div>
+                    </x-filament::section>
+                @endif
+
                 <x-filament::section :heading="__('targets.history.heading')" :description="__('targets.history.description')">
                     @if ($verdicts->isEmpty())
                         <x-filament::empty-state

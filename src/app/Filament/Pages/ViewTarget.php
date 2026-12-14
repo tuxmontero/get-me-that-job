@@ -4,6 +4,7 @@ namespace App\Filament\Pages;
 
 use App\Enums\TargetStatus;
 use App\Models\Target;
+use App\Services\Pipeline\TargetClosure;
 use App\Services\Templates\TemplateRepository;
 use App\Support\BilingualText;
 use App\Support\WorkContext;
@@ -11,6 +12,8 @@ use BackedEnum;
 use Filament\Actions\Action;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\Select;
+use Filament\Forms\Components\TagsInput;
+use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Notifications\Notification;
 use Filament\Pages\Page;
@@ -116,6 +119,36 @@ class ViewTarget extends Page
                     }
 
                     Notification::make()->title(__('targets.notifications.updated'))->success()->send();
+                }),
+            Action::make('close')
+                ->label(__('targets.actions.close'))
+                ->icon('heroicon-o-flag')
+                ->color('gray')
+                ->schema([
+                    Select::make('status')
+                        ->label(__('targets.fields.status'))
+                        ->options([
+                            TargetStatus::Accepted->value => TargetStatus::Accepted->getLabel(),
+                            TargetStatus::Rejected->value => TargetStatus::Rejected->getLabel(),
+                            TargetStatus::Withdrawn->value => TargetStatus::Withdrawn->getLabel(),
+                        ])
+                        ->required(),
+                    Textarea::make('what_worked')->label(__('targets.closure.what_worked'))->rows(3),
+                    Textarea::make('what_failed')->label(__('targets.closure.what_failed'))->rows(3),
+                    TagsInput::make('gaps')->label(__('targets.closure.gaps')),
+                    Textarea::make('lessons')->label(__('targets.closure.lessons'))->rows(3),
+                ])
+                ->action(function (array $data): void {
+                    $status = $data['status'] instanceof TargetStatus
+                        ? $data['status']
+                        : TargetStatus::from((string) $data['status']);
+
+                    if ($this->target !== null) {
+                        app(TargetClosure::class)->close($this->target, $status, $data);
+                        $this->target->refresh();
+                    }
+
+                    Notification::make()->title(__('targets.notifications.closed'))->success()->send();
                 }),
             Action::make('status')
                 ->label(__('targets.actions.change_status'))

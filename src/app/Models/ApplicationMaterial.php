@@ -7,6 +7,13 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
+/**
+ * @property MaterialType $type
+ * @property string $language
+ * @property string|null $content
+ * @property int $version
+ * @property array<string, mixed>|null $keyword_coverage
+ */
 class ApplicationMaterial extends Model
 {
     use SoftDeletes;

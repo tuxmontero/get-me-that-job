@@ -15,7 +15,10 @@ class Contact extends Model
     /** @return array<string, string> */
     protected function casts(): array
     {
-        return ['last_interaction_on' => 'date'];
+        return [
+            'last_interaction_on' => 'date',
+            'next_action_on' => 'date',
+        ];
     }
 
     /** @return BelongsTo<User, $this> */

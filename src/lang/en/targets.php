@@ -87,6 +87,15 @@ return [
         'activate' => 'Activate',
         'edit' => 'Edit',
         'change_status' => 'Change status',
+        'close' => 'Close with retrospective',
+    ],
+    'closure' => [
+        'heading' => 'Target retrospective',
+        'description' => 'What worked, what did not, and which gaps remain for the next target.',
+        'what_worked' => 'What worked',
+        'what_failed' => 'What did not work',
+        'gaps' => 'Remaining gaps',
+        'lessons' => 'Lessons',
     ],
     'empty' => [
         'heading' => 'You have no targets yet',
@@ -182,6 +191,7 @@ return [
     'notifications' => [
         'updated' => 'Target updated.',
         'status_changed' => 'Target status updated.',
+        'closed' => 'Target closed with a retrospective.',
     ],
     'switcher' => [
         'label' => 'Active target',

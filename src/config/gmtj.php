@@ -60,6 +60,11 @@ return [
         'weeks_per_month' => 4.345,
     ],
 
+    'follow_up' => [
+        'application_days' => (int) env('FOLLOW_UP_APPLICATION_DAYS', 7),
+        'interview_days' => (int) env('FOLLOW_UP_INTERVIEW_DAYS', 2),
+    ],
+
     'srs' => [
         'path' => env('SRS_DATA_PATH', '/var/www/srs'),
         'minimum_reviews' => (int) env('SRS_MINIMUM_REVIEWS', 1000),
