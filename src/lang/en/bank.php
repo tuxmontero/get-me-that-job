@@ -107,5 +107,8 @@ return [
         'submit' => 'Answer',
         'finish' => 'Finish',
         'self_grade_hint' => 'Open question: compare with the reference and self-grade.',
+        'ai_evaluating' => 'Evaluating the answer with AI…',
+        'ai_feedback' => 'AI score: :score/5. :feedback',
+        'next' => 'Next',
     ],
 ];

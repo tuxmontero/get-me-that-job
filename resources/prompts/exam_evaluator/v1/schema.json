@@ -1,0 +1,54 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "score",
+    "level",
+    "covered_points",
+    "missing_points",
+    "misconceptions",
+    "feedback",
+    "follow_up"
+  ],
+  "properties": {
+    "score": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 5
+    },
+    "level": {
+      "type": "string",
+      "enum": [
+        "novice",
+        "intermediate",
+        "advanced",
+        "expert"
+      ]
+    },
+    "covered_points": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "missing_points": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "misconceptions": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "feedback": {
+      "type": "string"
+    },
+    "follow_up": {
+      "type": "string"
+    }
+  }
+}

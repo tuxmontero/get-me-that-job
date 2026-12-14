@@ -4,6 +4,7 @@ namespace App\Filament\Pages;
 
 use App\Enums\QuestionType;
 use App\Enums\ReviewRating;
+use App\Jobs\EvaluateExamAnswerJob;
 use App\Models\BankQuestion;
 use App\Models\ExamAnswer;
 use App\Models\ExamSession;
@@ -11,6 +12,7 @@ use App\Models\TopicMastery;
 use App\Models\User;
 use App\Services\Domain\ReadinessIndex;
 use App\Services\Exams\AdaptiveSelector;
+use App\Services\Exams\ExamEvaluator;
 use App\Services\Exams\MasteryCalculator;
 use App\Services\Exams\ObjectiveGrader;
 use BackedEnum;
@@ -40,6 +42,10 @@ class TakeExam extends Page
     public ?string $feedback = null;
 
     public bool $finished = false;
+
+    public ?int $pendingAiAnswerId = null;
+
+    public bool $aiPending = false;
 
     public function mount(): void
     {
@@ -128,6 +134,21 @@ class TakeExam extends Page
 
         if (! $grade->graded) {
             $answer->update(['answer' => $this->answerInput, 'is_correct' => null]);
+
+            $run = $this->session !== null
+                ? app(ExamEvaluator::class)->queue($answer, $this->session)
+                : null;
+
+            if ($run !== null) {
+                $this->pendingAiAnswerId = $answer->id;
+                $this->aiPending = true;
+                $this->showAnswer = false;
+                $this->feedback = __('bank.exam.ai_evaluating');
+                EvaluateExamAnswerJob::dispatch($answer->id, $run->id)->onQueue('ai');
+
+                return;
+            }
+
             $this->showAnswer = true;
             $this->feedback = __('bank.exam.self_grade_hint');
 
@@ -198,6 +219,47 @@ class TakeExam extends Page
 
         if ($this->currentAnswerId === null) {
             $this->finish();
+        }
+    }
+
+    public function nextQuestion(): void
+    {
+        $this->showAnswer = false;
+        $this->feedback = null;
+        $this->advance();
+    }
+
+    public function refreshAiEvaluation(): void
+    {
+        if ($this->pendingAiAnswerId === null) {
+            return;
+        }
+
+        $answer = ExamAnswer::query()->find($this->pendingAiAnswerId);
+
+        if ($answer === null) {
+            $this->aiPending = false;
+
+            return;
+        }
+
+        if ($answer->ai_score !== null) {
+            $this->aiPending = false;
+            $this->pendingAiAnswerId = null;
+            $this->showAnswer = true;
+            $this->feedback = __('bank.exam.ai_feedback', [
+                'score' => number_format((float) $answer->ai_score, 1),
+                'feedback' => (string) $answer->feedback,
+            ]);
+
+            return;
+        }
+
+        if (is_array($answer->rubric_breakdown) && isset($answer->rubric_breakdown['error'])) {
+            $this->aiPending = false;
+            $this->pendingAiAnswerId = null;
+            $this->feedback = (string) $answer->rubric_breakdown['error'];
+            $this->showAnswer = true;
         }
     }
 

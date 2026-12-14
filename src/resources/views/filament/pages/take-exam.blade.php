@@ -1,4 +1,5 @@
 <x-filament-panels::page>
+    <div @if ($this->aiPending) wire:poll.3s="refreshAiEvaluation" @endif>
     @php
         $session = $this->session;
         $answer = $this->currentAnswer();
@@ -55,7 +56,11 @@
                     <textarea class="fi-input" rows="5" wire:model="answerInput" placeholder="{{ __('bank.exam.answer_placeholder') }}"></textarea>
                 @endif
 
-                @if ($this->showAnswer)
+                @if ($this->aiPending)
+                    <div style="padding: .9rem 1rem; border: 1px solid var(--warning-300); border-radius: .65rem; background: color-mix(in oklab, var(--warning-500) 10%, var(--gray-50)); font-size: .85rem;">
+                        {{ __('bank.exam.ai_evaluating') }}
+                    </div>
+                @elseif ($this->showAnswer)
                     <div style="padding: .9rem 1rem; border: 1px solid var(--gray-200); border-radius: .65rem; background: var(--gray-50);">
                         <div style="font-size: .8rem; font-weight: 650; margin-bottom: .3rem;">{{ __('bank.study.answer') }}</div>
                         <div class="fi-prose" style="white-space: pre-wrap; font-size: .88rem;">{{ $question->reference_answer }}</div>
@@ -85,7 +90,16 @@
                 @if ($this->feedback)
                     <div style="font-size: .8rem; color: var(--gray-600);">{{ $this->feedback }}</div>
                 @endif
+
+                @if ($this->showAnswer && $this->feedback && ! $this->aiPending)
+                    <div>
+                        <x-filament::button wire:click="nextQuestion" icon="heroicon-o-arrow-right">
+                            {{ __('bank.exam.next') }}
+                        </x-filament::button>
+                    </div>
+                @endif
             </div>
         </x-filament::section>
     @endif
+    </div>
 </x-filament-panels::page>

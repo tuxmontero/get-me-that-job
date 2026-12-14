@@ -107,5 +107,8 @@ return [
         'submit' => 'Responder',
         'finish' => 'Terminar',
         'self_grade_hint' => 'Pregunta abierta: compara con la referencia y autocalifícate.',
+        'ai_evaluating' => 'Evaluando la respuesta con IA…',
+        'ai_feedback' => 'Puntuación IA: :score/5. :feedback',
+        'next' => 'Siguiente',
     ],
 ];
