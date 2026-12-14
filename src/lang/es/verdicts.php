@@ -18,4 +18,6 @@ return [
     'exam_topics_missing' => 'El criterio de examen no tiene temas vinculados.',
     'exam_no_evidence' => 'No hay exámenes suficientes para ese tema.',
     'exam_aggregate_note' => 'Dominio (:aggregate) sobre :count temas evaluados.',
+    'srs_no_data' => 'No hay datos de repaso suficientes para evaluar este criterio.',
+    'srs_note' => 'Repaso espaciado (:metric): :measured.',
 ];

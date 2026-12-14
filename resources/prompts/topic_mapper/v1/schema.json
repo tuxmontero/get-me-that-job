@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["deck_name", "description", "cards"],
+  "properties": {
+    "deck_name": {"type": "string"},
+    "description": {"type": "string"},
+    "cards": {
+      "type": "array",
+      "minItems": 10,
+      "maxItems": 40,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["front", "back", "extra", "type", "tags", "order"],
+        "properties": {
+          "front": {"type": "string"},
+          "back": {"type": "string"},
+          "extra": {"type": "string"},
+          "type": {"type": "string", "enum": ["basic", "term", "cloze"]},
+          "tags": {"type": "array", "items": {"type": "string"}},
+          "order": {"type": "integer", "minimum": 1}
+        }
+      }
+    }
+  }
+}

@@ -38,7 +38,10 @@ class DatabaseSeeder extends Seeder
             ],
         );
 
+        $this->call(FlashcardSeeder::class);
+
         if ((bool) config('gmtj.seed_demo', false)) {
+            $this->call(SrsDemoSeeder::class);
             $this->call(DemoSeeder::class);
         }
     }

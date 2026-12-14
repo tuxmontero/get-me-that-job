@@ -156,6 +156,7 @@ class FsrsScheduler
                     $lapses++;
                     if ($this->relearningSteps === []) {
                         $state = 'review';
+                        $step = null;
                         $interval = $this->nextInterval($stability);
                     } else {
                         $state = 'relearning';
@@ -164,6 +165,7 @@ class FsrsScheduler
                     }
                 } else {
                     $state = 'review';
+                    $step = null;
                     $interval = $this->nextInterval($stability);
                 }
                 break;

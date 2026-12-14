@@ -3,7 +3,7 @@ COMPOSE := docker compose
 TEST := $(COMPOSE) --profile test run --rm test
 DATA_DIR := data
 
-.PHONY: help init up down restart build logs shell artisan test pint stan build-test fresh demo taxonomy backup restore verify-no-volumes versions
+.PHONY: help init up down restart build logs shell artisan test pint stan build-test fresh demo taxonomy backup restore verify-no-volumes versions optimize-srs
 
 help:
 	@echo "Get Me That Job - available commands"
@@ -21,9 +21,10 @@ help:
 	@echo "  make backup   Dump PostgreSQL into ./data/backups"
 	@echo "  make restore FILE=data/backups/...  Restore a gzip PostgreSQL dump"
 	@echo "  make verify-no-volumes  Assert Docker created no project volumes"
+	@echo "  make optimize-srs USER=email  Optimize FSRS parameters via the optimizer profile"
 
 init:
-	@mkdir -p $(DATA_DIR)/postgres $(DATA_DIR)/redis $(DATA_DIR)/storage $(DATA_DIR)/question-sources $(DATA_DIR)/backups $(DATA_DIR)/logs/nginx
+	@mkdir -p $(DATA_DIR)/postgres $(DATA_DIR)/redis $(DATA_DIR)/storage $(DATA_DIR)/question-sources $(DATA_DIR)/backups $(DATA_DIR)/logs/nginx $(DATA_DIR)/srs
 	$(COMPOSE) run --rm init
 
 up:
@@ -55,6 +56,13 @@ pint: build-test
 
 stan: build-test
 	$(TEST) vendor/bin/phpstan analyse --memory-limit=1G $(ARGS)
+
+optimize-srs:
+	@test -n "$(USER)" || (echo "Usage: make optimize-srs USER=you@example.com" && exit 1)
+	@mkdir -p $(DATA_DIR)/srs
+	$(COMPOSE) exec app php artisan gmtj:srs:export "$(USER)"
+	$(COMPOSE) --profile optimizer run --rm srs-tools
+	$(COMPOSE) exec app php artisan gmtj:srs:import "$(USER)"
 
 build-test:
 	$(COMPOSE) --profile test build test

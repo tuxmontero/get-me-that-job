@@ -1,0 +1,28 @@
+[
+  {
+    "name": "good_good_good_again_good",
+    "steps": [
+      {"rating":3,"state":"learning","step":1,"stability":2.3065,"difficulty":2.118104,"due":"2026-01-01T09:10:00+00:00","interval_days":0},
+      {"rating":3,"state":"review","step":null,"stability":2.3065,"difficulty":2.111214,"due":"2026-01-03T09:10:00+00:00","interval_days":2},
+      {"rating":3,"state":"review","step":null,"stability":10.971048,"difficulty":2.104331,"due":"2026-01-14T09:10:00+00:00","interval_days":11},
+      {"rating":1,"state":"relearning","step":0,"stability":1.539013,"difficulty":7.389976,"due":"2026-01-14T09:20:00+00:00","interval_days":0},
+      {"rating":3,"state":"review","step":null,"stability":1.571842,"difficulty":7.377814,"due":"2026-01-16T09:20:00+00:00","interval_days":2}
+    ]
+  },
+  {
+    "name": "easy_good_hard",
+    "steps": [
+      {"rating":4,"state":"review","step":null,"stability":8.2956,"difficulty":1.0,"due":"2026-01-09T09:00:00+00:00","interval_days":8},
+      {"rating":3,"state":"review","step":null,"stability":38.90515,"difficulty":1.0,"due":"2026-02-17T09:00:00+00:00","interval_days":39},
+      {"rating":2,"state":"review","step":null,"stability":107.521832,"difficulty":4.010609,"due":"2026-06-05T09:00:00+00:00","interval_days":108}
+    ]
+  },
+  {
+    "name": "again_good_easy",
+    "steps": [
+      {"rating":1,"state":"learning","step":0,"stability":0.212,"difficulty":6.4133,"due":"2026-01-01T09:01:00+00:00","interval_days":0},
+      {"rating":3,"state":"learning","step":1,"stability":0.246689,"difficulty":6.402115,"due":"2026-01-01T09:11:00+00:00","interval_days":0},
+      {"rating":4,"state":"review","step":null,"stability":0.488921,"difficulty":5.185098,"due":"2026-01-02T09:11:00+00:00","interval_days":1}
+    ]
+  }
+]

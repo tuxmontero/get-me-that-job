@@ -18,4 +18,6 @@ return [
     'exam_topics_missing' => 'The exam criterion has no linked topics.',
     'exam_no_evidence' => 'There are not enough exams for that topic.',
     'exam_aggregate_note' => 'Mastery (:aggregate) across :count evaluated topics.',
+    'srs_no_data' => 'There is not enough review data to evaluate this criterion.',
+    'srs_note' => 'Spaced repetition (:metric): :measured.',
 ];

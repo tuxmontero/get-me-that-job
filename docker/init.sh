@@ -13,7 +13,8 @@ mkdir -p \
     "$DATA_DIR/storage/exports" \
     "$DATA_DIR/logs/nginx" \
     "$DATA_DIR/question-sources" \
-    "$DATA_DIR/backups"
+    "$DATA_DIR/backups" \
+    "$DATA_DIR/srs"
 
 # PostgreSQL (Debian-based pgvector image): uid/gid 999.
 # initdb refuses a non-empty directory, and .gitkeep counts as non-empty.
@@ -31,7 +32,7 @@ fi
 
 # Application-owned directories. Chown recursively every boot so that
 # subdirectories created by the daemon (as root) never stay root-owned.
-for dir in storage logs backups question-sources; do
+for dir in storage logs backups question-sources srs; do
     chown -R "$PUID:$PGID" "$DATA_DIR/$dir"
 done
 

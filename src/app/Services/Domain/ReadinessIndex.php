@@ -8,10 +8,13 @@ use App\Models\Requirement;
 use App\Models\Target;
 use App\Models\TopicMastery;
 use App\Models\UserSkill;
+use App\Services\Exams\SrsMemoryCalculator;
 use Illuminate\Support\Collection;
 
 class ReadinessIndex
 {
+    public function __construct(protected SrsMemoryCalculator $srsMemory) {}
+
     public function calculate(Target $target): ReadinessReport
     {
         $requirements = $target->requirements()
@@ -59,7 +62,13 @@ class ReadinessIndex
                     ->map(fn (int $id): ?float => $mastery->has($id) ? (float) $mastery->get($id)->score / 100 : null)
                     ->filter(fn (?float $score): bool => $score !== null);
 
-                $knowledgeCoverage = $scores->isEmpty() ? 0.0 : (float) $scores->avg();
+                $examCoverage = $scores->isEmpty() ? 0.0 : (float) $scores->avg();
+                $cardMemory = $this->srsMemory->forTopics($target->user, $topicIds);
+
+                $knowledgeCoverage = $cardMemory === null
+                    ? $examCoverage
+                    : ((float) config('gmtj.readiness.exam_weight', 0.6) * $examCoverage)
+                        + ((float) config('gmtj.readiness.cards_weight', 0.4) * $cardMemory);
             }
 
             $combined = ($experienceWeight * $experienceCoverage) + ($knowledgeWeight * $knowledgeCoverage);

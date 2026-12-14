@@ -33,6 +33,8 @@ return [
     'readiness' => [
         'experience_weight' => 0.5,
         'knowledge_weight' => 0.5,
+        'exam_weight' => 0.6,
+        'cards_weight' => 0.4,
         'mandatory_min_level' => 2,
         'mandatory_penalty' => 0.6,
     ],
@@ -58,6 +60,11 @@ return [
         'weeks_per_month' => 4.345,
     ],
 
+    'srs' => [
+        'path' => env('SRS_DATA_PATH', '/var/www/srs'),
+        'minimum_reviews' => (int) env('SRS_MINIMUM_REVIEWS', 1000),
+    ],
+
     'fsrs' => [
         'desired_retention' => (float) env('FSRS_DESIRED_RETENTION', 0.9),
         'maximum_interval' => (int) env('FSRS_MAXIMUM_INTERVAL', 36500),
@@ -65,6 +72,8 @@ return [
         'learning_steps' => [1, 10],
         'relearning_steps' => [10],
         'day_cutoff_hour' => (int) env('FSRS_DAY_CUTOFF_HOUR', 4),
+        'new_per_day' => (int) env('FSRS_NEW_PER_DAY', 20),
+        'reviews_per_day' => (int) env('FSRS_REVIEWS_PER_DAY', 200),
     ],
 
     'exam' => [

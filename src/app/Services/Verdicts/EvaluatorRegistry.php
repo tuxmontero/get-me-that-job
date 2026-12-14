@@ -13,6 +13,7 @@ use App\Services\Verdicts\Criteria\DeadlineEvaluator;
 use App\Services\Verdicts\Criteria\ExamScoreEvaluator;
 use App\Services\Verdicts\Criteria\ExternalConfirmationEvaluator;
 use App\Services\Verdicts\Criteria\NumericThresholdEvaluator;
+use App\Services\Verdicts\Criteria\SrsEvaluator;
 
 class EvaluatorRegistry
 {
@@ -27,6 +28,7 @@ class EvaluatorRegistry
             CriterionType::Checklist => app(ChecklistEvaluator::class),
             CriterionType::AiRubric => app(AiRubricEvaluator::class),
             CriterionType::ExamScore => app(ExamScoreEvaluator::class),
+            CriterionType::Srs => app(SrsEvaluator::class),
         };
 
         /** @var CriterionEvaluator $evaluator */

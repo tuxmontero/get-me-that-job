@@ -123,6 +123,18 @@ class User extends Authenticatable implements FilamentUser
         return $this->hasMany(ProfileExperience::class);
     }
 
+    /** @return HasMany<Deck, $this> */
+    public function decks(): HasMany
+    {
+        return $this->hasMany(Deck::class);
+    }
+
+    /** @return HasMany<StudySession, $this> */
+    public function studySessions(): HasMany
+    {
+        return $this->hasMany(StudySession::class);
+    }
+
     /**
      * Get the attributes that should be cast.
      *

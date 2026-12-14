@@ -17,4 +17,5 @@ enum CriterionType: string implements HasLabel
     case Checklist = 'checklist';
     case AiRubric = 'ai_rubric';
     case ExamScore = 'exam_score';
+    case Srs = 'srs';
 }

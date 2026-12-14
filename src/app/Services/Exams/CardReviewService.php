@@ -2,7 +2,10 @@
 
 namespace App\Services\Exams;
 
+use App\Enums\FlashcardType;
 use App\Enums\ReviewRating;
+use App\Models\Flashcard;
+use App\Models\FsrsParameterSet;
 use App\Models\ReviewCard;
 use App\Models\ReviewLog;
 use App\Models\User;
@@ -52,7 +55,7 @@ class CardReviewService
             lapses: (int) $card->lapses,
         );
 
-        $result = $this->scheduler->review($before, $rating, $at);
+        $result = $this->schedulerFor($card)->review($before, $rating, $at);
 
         $card->update([
             'state' => $result->state,
@@ -71,6 +74,11 @@ class CardReviewService
             'rating' => $this->ratingValue($rating),
             'state_before' => $result->stateBefore,
             'state_after' => $result->state,
+            'step_before' => $before->step,
+            'reps_before' => $before->reps,
+            'lapses_before' => $before->lapses,
+            'due_at_before' => $before->dueAt,
+            'last_review_at_before' => $before->lastReviewAt,
             'stability_before' => $before->stability,
             'stability_after' => $result->stability,
             'difficulty_before' => $before->difficulty,
@@ -85,6 +93,65 @@ class CardReviewService
         return $card->refresh();
     }
 
+    protected function schedulerFor(ReviewCard $card): FsrsScheduler
+    {
+        $deckId = $card->reviewable instanceof Flashcard ? $card->reviewable->deck_id : null;
+
+        $set = FsrsParameterSet::query()
+            ->where('user_id', $card->user_id)
+            ->where('active', true)
+            ->where(function ($query) use ($deckId): void {
+                $query->whereNull('deck_id');
+
+                if ($deckId !== null) {
+                    $query->orWhere('deck_id', $deckId);
+                }
+            })
+            ->orderByRaw('deck_id is null')
+            ->first();
+
+        $parameters = $set?->parameters;
+
+        if (! is_array($parameters) || count($parameters) !== 21) {
+            return $this->scheduler;
+        }
+
+        return new FsrsScheduler(parameters: array_map('floatval', $parameters));
+    }
+
+    /**
+     * Undo the most recent review for a card. Anki removes the revlog entry when
+     * undoing, so the log row is deleted and the card is restored to its snapshot.
+     */
+    public function undo(ReviewCard $card): bool
+    {
+        $log = ReviewLog::query()
+            ->where('review_card_id', $card->id)
+            ->latest('reviewed_at')
+            ->latest('id')
+            ->first();
+
+        if ($log === null) {
+            return false;
+        }
+
+        $card->update([
+            'state' => $log->state_before,
+            'step' => $log->step_before,
+            'stability' => $log->stability_before,
+            'difficulty' => $log->difficulty_before,
+            'due_at' => $log->due_at_before ?? now(),
+            'last_review_at' => $log->last_review_at_before,
+            'reps' => $log->reps_before,
+            'lapses' => $log->lapses_before,
+            'buried_until' => null,
+        ]);
+
+        $log->delete();
+
+        return true;
+    }
+
     public function ratingValue(ReviewRating $rating): int
     {
         return match ($rating) {
@@ -96,12 +163,19 @@ class CardReviewService
     }
 
     /** @return Collection<int, ReviewCard> */
-    public function dueCards(User $user, ?int $targetId = null): Collection
+    public function dueCards(User $user, ?int $targetId = null, ?int $deckId = null): Collection
     {
-        return ReviewCard::query()
+        $cards = ReviewCard::query()
             ->where('user_id', $user->id)
             ->where(fn ($query) => $query->whereNull('buried_until')->orWhere('buried_until', '<=', now()))
             ->where('due_at', '<=', now())
+            ->whereNot(function ($query): void {
+                $query->where('reviewable_type', Flashcard::class)
+                    ->whereIn('reviewable_id', Flashcard::query()
+                        ->where('type', FlashcardType::Cloze)
+                        ->whereNotNull('parent_flashcard_id')
+                        ->select('parent_flashcard_id'));
+            })
             ->when($targetId !== null, function ($query) use ($targetId): void {
                 $query->whereHas('reviewable', function ($morphQuery) use ($targetId): void {
                     if (method_exists($morphQuery->getModel(), 'targets')) {
@@ -109,8 +183,33 @@ class CardReviewService
                     }
                 });
             })
+            ->when($deckId !== null, function ($query) use ($deckId): void {
+                $query->where('reviewable_type', Flashcard::class)
+                    ->whereIn('reviewable_id', Flashcard::query()->where('deck_id', $deckId)->select('id'));
+            })
             ->with('reviewable')
             ->orderBy('due_at')
             ->get();
+
+        $introduced = [];
+        $reviews = [];
+
+        return $cards->filter(function (ReviewCard $card) use (&$introduced, &$reviews): bool {
+            $deck = $card->reviewable instanceof Flashcard ? $card->reviewable->deck : null;
+            $settings = $deck?->effectiveSettings() ?? [];
+            $key = (string) ($deck->id ?? 'bank');
+
+            if ($card->state === 'new') {
+                $cap = max(0, (int) ($settings['new_per_day'] ?? (int) config('gmtj.fsrs.new_per_day', 20)));
+                $introduced[$key] = ($introduced[$key] ?? 0) + 1;
+
+                return $introduced[$key] <= $cap;
+            }
+
+            $cap = max(0, (int) ($settings['reviews_per_day'] ?? (int) config('gmtj.fsrs.reviews_per_day', 200)));
+            $reviews[$key] = ($reviews[$key] ?? 0) + 1;
+
+            return $reviews[$key] <= $cap;
+        })->values();
     }
 }

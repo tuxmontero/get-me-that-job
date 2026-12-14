@@ -3,6 +3,13 @@
 declare(strict_types=1);
 
 return [
+    'flashcard_type' => [
+        'basic' => 'Básica',
+        'basic_reversed' => 'Básica invertida',
+        'cloze' => 'Cloze',
+        'type_in' => 'Escribir respuesta',
+        'term' => 'Término',
+    ],
     'criterion_type' => [
         'binary_evidence' => 'Evidencia binaria',
         'numeric_threshold' => 'Umbral numérico',
@@ -12,6 +19,7 @@ return [
         'checklist' => 'Checklist',
         'ai_rubric' => 'Rúbrica de IA',
         'exam_score' => 'Puntuación de autoexamen',
+        'srs' => 'Repaso espaciado (FSRS)',
     ],
     'criterion_comparison' => [
         'gte' => 'Mayor o igual',
