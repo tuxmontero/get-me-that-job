@@ -4,11 +4,18 @@ namespace App\Models;
 
 use App\Enums\ResearchKind;
 use App\Enums\ResearchReportStatus;
+use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
+/**
+ * @property ResearchKind $kind
+ * @property ResearchReportStatus $status
+ * @property Carbon|null $generated_at
+ * @property string|null $summary
+ */
 class ResearchReport extends Model
 {
     use SoftDeletes;

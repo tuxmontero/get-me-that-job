@@ -36,6 +36,8 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * @property string|null $process_language
  * @property int|null $id
  * @property int $user_id
+ * @property Carbon|null $closed_at
+ * @property array<string, mixed>|null $retrospective
  */
 class Target extends Model implements HasSuccessCriteria
 {
@@ -105,6 +107,12 @@ class Target extends Model implements HasSuccessCriteria
     public function applications(): HasMany
     {
         return $this->hasMany(Application::class);
+    }
+
+    /** @return HasMany<Contact, $this> */
+    public function contacts(): HasMany
+    {
+        return $this->hasMany(Contact::class);
     }
 
     /** @return HasMany<ApplicationMaterial, $this> */

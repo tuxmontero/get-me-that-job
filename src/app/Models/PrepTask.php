@@ -6,6 +6,7 @@ use App\Contracts\HasSuccessCriteria;
 use App\Enums\PrepTaskStatus;
 use App\Enums\PrepTaskType;
 use App\Models\Concerns\HasSuccessCriteriaRelation;
+use Carbon\Carbon;
 use Database\Factories\PrepTaskFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -13,6 +14,15 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
+/**
+ * @property PrepTaskStatus $status
+ * @property PrepTaskType $type
+ * @property Carbon|null $due_date
+ * @property float|null $estimated_hours
+ * @property float|null $actual_hours
+ * @property string $title
+ * @property int|null $prep_phase_id
+ */
 class PrepTask extends Model implements HasSuccessCriteria
 {
     /** @use HasFactory<PrepTaskFactory> */

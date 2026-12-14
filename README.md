@@ -113,3 +113,5 @@ Fase 8B completada: banco FSRS-6, tarjetas de preguntas, exámenes fijos/adaptat
 Fase 8C completada: tarjetas didácticas y mazos, FSRS-6 validado con vectores py-fsrs, estudio con teclado y deshacer, importación Anki/TSV/JSON/YAML, exportación TSV, estadísticas de memoria, criterio `srs`, parámetros optimizados y perfil `srs-tools`.
 
 Fase 9 completada: materiales de candidatura con CV adaptado y guard de hechos, cobertura de requisitos, Markdown/PDF, pipeline kanban con rondas y recordatorios, contactos de networking y cierre con retrospectiva.
+
+Fase 10 completada: dashboard con 13 indicadores y comparativa multiobjetivo, reportes ES/EN en Markdown/PDF, backup/importación JSON de objetivos y puente validado a First 90.

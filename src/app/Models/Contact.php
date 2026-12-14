@@ -2,10 +2,16 @@
 
 namespace App\Models;
 
+use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
+/**
+ * @property string $name
+ * @property Carbon|null $last_interaction_on
+ * @property Carbon|null $next_action_on
+ */
 class Contact extends Model
 {
     use SoftDeletes;

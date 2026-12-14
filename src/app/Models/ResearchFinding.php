@@ -9,6 +9,14 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
+/**
+ * @property Confidence $confidence
+ * @property FindingVerdict $user_verdict
+ * @property string $statement
+ * @property string|null $category
+ * @property string|null $user_note
+ * @property int $relevance
+ */
 class ResearchFinding extends Model
 {
     use SoftDeletes;

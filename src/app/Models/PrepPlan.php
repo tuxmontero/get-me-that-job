@@ -12,7 +12,11 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 /**
+ * @property Carbon|null $start_date
  * @property Carbon|null $target_ready_date
+ * @property PlanStatus $status
+ * @property int $version
+ * @property float|null $weekly_hours
  */
 class PrepPlan extends Model
 {

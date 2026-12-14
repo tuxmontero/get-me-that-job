@@ -184,6 +184,7 @@ services:
       - ./src/phpstan.neon:/var/www/html/phpstan.neon:ro
       - ./src/phpunit.xml:/var/www/html/phpunit.xml:ro
       - ./resources:/var/www/resources:ro
+      - ./docs:/var/www/docs:ro
     profiles: ["test"]
     command: ["php", "artisan", "test"]
 

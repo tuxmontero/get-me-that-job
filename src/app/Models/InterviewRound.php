@@ -3,10 +3,16 @@
 namespace App\Models;
 
 use App\Enums\RoundType;
+use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
+/**
+ * @property RoundType $round_type
+ * @property Carbon|null $scheduled_at
+ * @property Carbon|null $follow_up_sent_on
+ */
 class InterviewRound extends Model
 {
     use SoftDeletes;

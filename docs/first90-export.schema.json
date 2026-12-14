@@ -1,0 +1,125 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://get-me-that-job.local/schemas/first90-export.schema.json",
+  "title": "Get Me That Job → First 90 bridge export",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "generated_at",
+    "person",
+    "company",
+    "stakeholders",
+    "role_expectations",
+    "learning_goals",
+    "stack",
+    "interview_context"
+  ],
+  "properties": {
+    "schema_version": {"type": "string", "enum": ["1.0"]},
+    "generated_at": {"type": "string"},
+    "person": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "target_role", "company"],
+      "properties": {
+        "name": {"type": "string"},
+        "target_role": {"type": "string"},
+        "company": {"type": "string"}
+      }
+    },
+    "company": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "website", "confirmed_research"],
+      "properties": {
+        "name": {"type": "string"},
+        "website": {"type": ["string", "null"]},
+        "confirmed_research": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["statement", "confidence", "sources"],
+            "properties": {
+              "statement": {"type": "string"},
+              "confidence": {"type": "string", "enum": ["high", "medium", "low"]},
+              "sources": {"type": "array", "items": {"type": "string"}}
+            }
+          }
+        }
+      }
+    },
+    "stakeholders": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["name", "role", "relationship", "source"],
+        "properties": {
+          "name": {"type": "string"},
+          "role": {"type": "string"},
+          "relationship": {"type": "string"},
+          "source": {"type": "string", "enum": ["contact", "interview"]}
+        }
+      }
+    },
+    "role_expectations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["round", "outcome", "notes"],
+        "properties": {
+          "round": {"type": "string"},
+          "outcome": {"type": ["string", "null"]},
+          "notes": {"type": "string"}
+        }
+      }
+    },
+    "learning_goals": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["title", "why", "current_level", "target_level", "strategy", "estimated_hours"],
+        "properties": {
+          "title": {"type": "string"},
+          "why": {"type": ["string", "null"]},
+          "current_level": {"type": "integer", "minimum": 0, "maximum": 4},
+          "target_level": {"type": "integer", "minimum": 0, "maximum": 4},
+          "strategy": {"type": ["string", "null"]},
+          "estimated_hours": {"type": ["number", "integer", "null"]}
+        }
+      }
+    },
+    "stack": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["name", "category", "level"],
+        "properties": {
+          "name": {"type": "string"},
+          "category": {"type": "string"},
+          "level": {"type": "integer", "minimum": 0, "maximum": 4}
+        }
+      }
+    },
+    "interview_context": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["round", "scheduled_at", "interviewers", "outcome", "debrief"],
+        "properties": {
+          "round": {"type": "string"},
+          "scheduled_at": {"type": ["string", "null"]},
+          "interviewers": {"type": "array"},
+          "outcome": {"type": ["string", "null"]},
+          "debrief": {"type": ["array", "object", "null"]}
+        }
+      }
+    }
+  }
+}

@@ -10,6 +10,11 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
+/**
+ * @property Verdict $verdict
+ * @property float $score
+ * @property string $period_key
+ */
 class PeriodVerdict extends Model
 {
     use SoftDeletes;

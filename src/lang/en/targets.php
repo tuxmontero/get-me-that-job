@@ -88,6 +88,7 @@ return [
         'edit' => 'Edit',
         'change_status' => 'Change status',
         'close' => 'Close with retrospective',
+        'first90' => 'Export to First 90',
     ],
     'closure' => [
         'heading' => 'Target retrospective',

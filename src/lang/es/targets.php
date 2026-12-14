@@ -88,6 +88,7 @@ return [
         'edit' => 'Editar',
         'change_status' => 'Cambiar estado',
         'close' => 'Cerrar con retrospectiva',
+        'first90' => 'Exportar a First 90',
     ],
     'closure' => [
         'heading' => 'Retrospectiva del objetivo',

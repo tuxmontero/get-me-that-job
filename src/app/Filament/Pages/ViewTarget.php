@@ -120,6 +120,12 @@ class ViewTarget extends Page
 
                     Notification::make()->title(__('targets.notifications.updated'))->success()->send();
                 }),
+            Action::make('first90')
+                ->label(__('targets.actions.first90'))
+                ->icon('heroicon-o-arrow-right-circle')
+                ->color('gray')
+                ->visible(fn (): bool => $this->target?->status === TargetStatus::Accepted)
+                ->url(fn (): string => TargetTransfer::getUrl(['target' => $this->target?->id])),
             Action::make('close')
                 ->label(__('targets.actions.close'))
                 ->icon('heroicon-o-flag')
