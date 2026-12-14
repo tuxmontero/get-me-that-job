@@ -42,7 +42,23 @@ make up
 
 Los tres pasos dejan la app lista en `http://localhost:8091`. `make init` crea `./data/` con los permisos correctos y `make up` construye y arranca los contenedores.
 
-La aplicación queda en **http://localhost:8091**. El administrador inicial se crea a partir de `ADMIN_NAME`, `ADMIN_EMAIL` y `ADMIN_PASSWORD` del `.env`. Cambia la contraseña antes de exponer la aplicación.
+La aplicación queda en **http://localhost:8091**. El administrador inicial se crea a partir de `ADMIN_NAME`, `ADMIN_EMAIL` y `ADMIN_PASSWORD` del `.env`.
+
+### Cambiar o resetear la contraseña del administrador
+
+No hay página de cuenta en Filament; usa el comando `gmtj:password`. Pide la nueva contraseña dos veces de forma oculta (mínimo 8 caracteres):
+
+```bash
+docker compose exec app php artisan gmtj:password admin@gmtj.local
+```
+
+Si tu terminal no es interactiva, pásala como opción (queda en el historial de shell; usa el prompt cuando puedas):
+
+```bash
+docker compose exec app php artisan gmtj:password admin@gmtj.local --password='NuevaPassword-2026!'
+```
+
+El comando solo actualiza un usuario existente; no crea cuentas. Tras cambiarla puedes vaciar `ADMIN_PASSWORD` en `.env` (el arranque no la necesita si el admin ya existe) y borrar la variable si no quieres dejarla en claro. `make fresh` es destructivo y no es necesario para rotar la contraseña.
 
 El primer arranque crea la estructura de `./data/`, inicializa PostgreSQL y Redis, migra la base de datos y genera una `APP_KEY` que se conserva en `./data/storage/.app-key`.
 

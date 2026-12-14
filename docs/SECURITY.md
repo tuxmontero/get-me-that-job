@@ -96,6 +96,6 @@ TRUSTED_PROXIES=127.0.0.1,10.0.0.0/8
 - [ ] APP_DEBUG=false y APP_ENV=production.
 - [ ] APP_URL con https://.
 - [ ] APP_KEY propia y guardada fuera del repo.
-- [ ] Cambiar ADMIN_PASSWORD inicial y activar MFA.
+- [ ] Cambiar ADMIN_PASSWORD inicial con `gmtj:password` y activar MFA.
 - [ ] Firewall: solo 80/443 públicos; 8091 solo en localhost o red del proxy.
 - [ ] Backup probado y documentado.

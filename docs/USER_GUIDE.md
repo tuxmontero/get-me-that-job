@@ -4,7 +4,8 @@
 
 1. `cp .env.example .env` y ajusta `ADMIN_EMAIL`/`ADMIN_PASSWORD`.
 2. `make up` (o `docker compose up -d`).
-3. Entra en `http://localhost:8091`, cambia la contraseña y activa MFA en tu perfil.
+3. Entra en `http://localhost:8091` con `ADMIN_EMAIL`/`ADMIN_PASSWORD`.
+4. Para cambiar la contraseña usa `docker compose exec app php artisan gmtj:password admin@gmtj.local` (pide la nueva dos veces). Después activa MFA en tu perfil.
 
 ## 2. Perfil
 
