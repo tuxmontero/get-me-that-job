@@ -23,7 +23,7 @@ Estado: **cerrada** (8B). La validación con vectores oficiales, Anki `.apkg`, e
 - **`ExamEvaluator` con IA** para respuestas abiertas: prompt/schema versionado, cola `ai`, rúbrica 0–5, puntos cubiertos/faltantes, errores conceptuales, feedback y repregunta; la página de examen hace polling y cae a autocalificación si no hay clave o falla la IA.
 - Tests: `FsrsSchedulerTest`, `CardReviewServiceTest`, `ExamEvaluatorTest`, `QuestionBankSeedTest`, `QuestionImportTest`, `ChassingAdapterTest`, `ExamFlowTest` y los tests previos de `ObjectiveGrader`, `AdaptiveSelector` y `MasteryCalculator`.
 
-## Pendiente para 8C
+## Trasladado a la 8C (ya completado)
 
 - **Vectores FSRS oficiales** generados con py-fsrs; se exigen en la 8C.
 - **Importación Anki `.apkg`** con medios/tags y exportación `.apkg`.

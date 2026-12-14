@@ -108,4 +108,6 @@ Fase 4 completada: capa de IA con OpenRouter, ajustes y clave cifrada, catálogo
 
 Cambio transversal aplicado: múltiples perfiles por usuario, hechos compartidos, contexto de trabajo perfil+objetivo, selector de dos niveles, modo foco, reparto de horas y esquema de tareas compartidas. El detalle y lo diferido por fase están en `docs/PROMPT.md` (Anexo C) y `docs/phases/change-multi-profile.md`.
 
-Fase 8B completada: banco FSRS-6, tarjetas de preguntas, exámenes fijos/adaptativos, estudio con repaso, corrección de abiertas con IA, importación segura y semillas. La Fase 8C (tarjetas didácticas, vectores FSRS, Anki, estadísticas y optimizador) queda pendiente.
+Fase 8B completada: banco FSRS-6, tarjetas de preguntas, exámenes fijos/adaptativos, estudio con repaso, corrección de abiertas con IA, importación segura y semillas.
+
+Fase 8C completada: tarjetas didácticas y mazos, FSRS-6 validado con vectores py-fsrs, estudio con teclado y deshacer, importación Anki/TSV/JSON/YAML, exportación TSV, estadísticas de memoria, criterio `srs`, parámetros optimizados y perfil `srs-tools`.
