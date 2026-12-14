@@ -49,6 +49,7 @@ RUN if [ "${INSTALL_DEV}" = "true" ]; then \
     fi
 
 COPY src/ ./
+COPY resources/ /var/www/resources/
 COPY --from=assets /app/public/build ./public/build
 
 RUN rm -f bootstrap/cache/*.php \

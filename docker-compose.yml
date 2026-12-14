@@ -182,6 +182,7 @@ services:
       - ./src/composer.lock:/var/www/html/composer.lock:ro
       - ./src/phpstan.neon:/var/www/html/phpstan.neon:ro
       - ./src/phpunit.xml:/var/www/html/phpunit.xml:ro
+      - ./resources:/var/www/resources:ro
     profiles: ["test"]
     command: ["php", "artisan", "test"]
 

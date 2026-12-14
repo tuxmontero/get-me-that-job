@@ -54,3 +54,14 @@ La `APP_KEY` se genera en el primer arranque y se guarda en `./data/storage/.app
 - El código no se monta desde el host: la imagen es inmutable y `make up` reconstruye. Esto evita mezclar `vendor/` del host con el contenedor.
 - Los tests usan SQLite en memoria y un gateway de IA falso (a partir de la Fase 4), nunca la API real.
 - Laravel Boost no se instala: es una herramienta de desarrollo opcional y el proyecto evita dependencias no justificadas.
+
+## Dominio (Fase 2)
+
+- **Perfil y skills**: `candidate_profiles`, `candidate_cvs`, `profile_experiences`, `skills`, `user_skills`, historial de niveles.
+- **Objetivos**: `targets`, investigación con fuentes, requisitos, brechas, planes versionados, fases, tareas, recursos y proyectos de portfolio.
+- **Entrevistas y candidatura**: historias STAR, banco de preguntas de entrevista, intentos, simulacros, aplicaciones, rondas y materiales.
+- **Exámenes**: temas, fuentes, banco, anotaciones, sesiones, respuestas, dominio por tema, tarjetas de repaso y reportes.
+- **Evaluación**: `success_criteria` polimórfico con evidencia y revisiones; bitácora, compromisos diarios, objetivos semanales, revisiones y compuertas.
+- **IA**: `ai_settings` y `ai_runs` preparados para la Fase 4.
+
+Los servicios de dominio viven en `src/app/Services` y no dependen de Filament ni de HTTP. Las fórmulas y umbrales están en `src/config/gmtj.php` y se prueban en `src/tests/Feature`.

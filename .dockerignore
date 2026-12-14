@@ -4,9 +4,6 @@
 .env.*
 data
 docs
-resources/prompts
-resources/templates
-resources/question-banks
 src/.env
 src/vendor
 src/node_modules

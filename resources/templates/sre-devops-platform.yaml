@@ -1,0 +1,404 @@
+slug: sre-devops-platform
+name:
+  es: SRE / DevOps / Plataforma
+  en: SRE / DevOps / Platform
+role_family: sre
+version: 1
+extends: generic
+
+skills:
+  - slug: linux
+    name: {es: Linux, en: Linux}
+    category: domain
+    aliases: [gnu/linux, gnu-linux]
+    children:
+      - slug: linux.processes
+        name: {es: Procesos y señales, en: Processes and signals}
+        category: concept
+        aliases: [ps, signals, kill]
+      - slug: linux.systemd
+        name: {es: systemd, en: systemd}
+        category: tool
+        aliases: [systemctl, journald]
+      - slug: linux.networking
+        name: {es: Redes en Linux, en: Linux networking}
+        category: concept
+        aliases: [iproute2, ss, tcpdump]
+      - slug: linux.storage
+        name: {es: Almacenamiento en Linux, en: Linux storage}
+        category: concept
+        aliases: [lvm, xfs, ext4, btrfs]
+      - slug: linux.performance
+        name: {es: "Rendimiento (CPU, memoria, I/O)", en: "Performance (CPU, memory, I/O)"}
+        category: practice
+        aliases: [perf, iostat, vmstat]
+      - slug: linux.troubleshooting
+        name: {es: Troubleshooting de Linux, en: Linux troubleshooting}
+        category: practice
+      - slug: linux.security
+        name: {es: Seguridad y hardening, en: Security and hardening}
+        category: practice
+        aliases: [selinux, apparmor, ssh hardening]
+      - slug: linux.namespaces
+        name: {es: Namespaces y cgroups, en: Namespaces and cgroups}
+        category: concept
+        aliases: [cgroups, namespaces]
+      - slug: linux.scripting
+        name: {es: Scripting Bash, en: Bash scripting}
+        category: practice
+        aliases: [bash, shell]
+
+  - slug: networking
+    name: {es: Redes, en: Networking}
+    category: domain
+    aliases: [tcp/ip, network]
+    children:
+      - slug: networking.tcp
+        name: {es: TCP y UDP, en: TCP and UDP}
+        category: concept
+      - slug: networking.dns
+        name: {es: DNS, en: DNS}
+        category: concept
+        aliases: [bind, dns resolution]
+      - slug: networking.http
+        name: {es: HTTP/HTTPS y TLS, en: HTTP/HTTPS and TLS}
+        category: concept
+        aliases: [tls, https]
+      - slug: networking.routing
+        name: {es: Enrutamiento y subredes, en: Routing and subnets}
+        category: concept
+        aliases: [vlan, nat, bgp]
+      - slug: networking.load-balancing
+        name: {es: Balanceo de carga, en: Load balancing}
+        category: practice
+        aliases: [haproxy, nginx, envoy]
+
+  - slug: containers
+    name: {es: Contenedores, en: Containers}
+    category: tool
+    aliases: [docker, containerd]
+    children:
+      - slug: containers.docker
+        name: {es: Docker, en: Docker}
+        category: tool
+      - slug: containers.kubernetes
+        name: {es: Kubernetes, en: Kubernetes}
+        category: tool
+        aliases: [k8s, kubectl, kubelet]
+      - slug: containers.helm
+        name: {es: Helm, en: Helm}
+        category: tool
+      - slug: containers.openshift
+        name: {es: OpenShift, en: OpenShift}
+        category: tool
+
+  - slug: iac
+    name: {es: Infraestructura como código, en: Infrastructure as code}
+    category: practice
+    aliases: [iac, infrastructure as code]
+    children:
+      - slug: iac.terraform
+        name: {es: Terraform / OpenTofu, en: Terraform / OpenTofu}
+        category: tool
+        aliases: [terraform, opentofu, tofu]
+      - slug: iac.ansible
+        name: {es: Ansible, en: Ansible}
+        category: tool
+      - slug: iac.git
+        name: {es: Git, en: Git}
+        category: tool
+
+  - slug: cicd
+    name: {es: CI/CD, en: CI/CD}
+    category: practice
+    aliases: [continuous delivery, pipelines]
+    children:
+      - slug: cicd.github-actions
+        name: {es: GitHub Actions, en: GitHub Actions}
+        category: tool
+      - slug: cicd.gitlab
+        name: {es: GitLab CI, en: GitLab CI}
+        category: tool
+      - slug: cicd.jenkins
+        name: {es: Jenkins, en: Jenkins}
+        category: tool
+
+  - slug: cloud
+    name: {es: Cloud, en: Cloud}
+    category: domain
+    aliases: [aws, gcp, azure]
+    children:
+      - slug: cloud.aws
+        name: {es: AWS, en: AWS}
+        category: tool
+      - slug: cloud.gcp
+        name: {es: Google Cloud, en: Google Cloud}
+        category: tool
+        aliases: [gcp]
+      - slug: cloud.azure
+        name: {es: Azure, en: Azure}
+        category: tool
+      - slug: cloud.iam
+        name: {es: IAM y secretos, en: IAM and secrets}
+        category: concept
+        aliases: [iam, secrets management, vault]
+
+  - slug: observability
+    name: {es: Observabilidad, en: Observability}
+    category: practice
+    aliases: [monitoring, telemetry]
+    children:
+      - slug: observability.prometheus
+        name: {es: Prometheus, en: Prometheus}
+        category: tool
+      - slug: observability.grafana
+        name: {es: Grafana, en: Grafana}
+        category: tool
+      - slug: observability.logs
+        name: {es: Logs, en: Logs}
+        category: concept
+        aliases: [loki, elk, efk]
+      - slug: observability.tracing
+        name: {es: Trazas y OpenTelemetry, en: Tracing and OpenTelemetry}
+        category: concept
+        aliases: [opentelemetry, otel, jaeger, tempo]
+
+  - slug: sre-practices
+    name: {es: Prácticas SRE, en: SRE practices}
+    category: practice
+    aliases: [sre, reliability engineering]
+    children:
+      - slug: sre.slo
+        name: {es: "SLI, SLO y error budgets", en: "SLI, SLO and error budgets"}
+        category: concept
+        aliases: [slo, sli, error budget]
+      - slug: sre.incidents
+        name: {es: Respuesta a incidentes, en: Incident response}
+        category: practice
+        aliases: [incident response, on-call]
+      - slug: sre.postmortems
+        name: {es: Postmortems, en: Postmortems}
+        category: practice
+      - slug: sre.capacity
+        name: {es: Capacidad y rendimiento, en: Capacity and performance}
+        category: practice
+      - slug: sre.toil
+        name: {es: Reducción de toil, en: Toil reduction}
+        category: practice
+        aliases: [toil, automation]
+
+  - slug: security
+    name: {es: Seguridad, en: Security}
+    category: domain
+    children:
+      - slug: security.hardening
+        name: {es: Hardening, en: Hardening}
+        category: practice
+      - slug: security.secrets
+        name: {es: Gestión de secretos, en: Secrets management}
+        category: practice
+        aliases: [vault, secrets]
+      - slug: security.supply-chain
+        name: {es: Cadena de suministro, en: Supply chain}
+        category: concept
+        aliases: [sbom, supply chain]
+
+  - slug: systems-design
+    name: {es: Diseño de sistemas distribuidos, en: Distributed systems design}
+    category: concept
+    aliases: [system design, distributed systems]
+    children:
+      - slug: systems-design.reliability
+        name: {es: Fiabilidad y escalado, en: Reliability and scaling}
+        category: concept
+      - slug: systems-design.tradeoffs
+        name: {es: Trade-offs, en: Trade-offs}
+        category: concept
+
+  - slug: programming
+    name: {es: Programación para ops, en: Programming for ops}
+    category: practice
+    aliases: [python, go, scripting]
+    children:
+      - slug: programming.python
+        name: {es: Python, en: Python}
+        category: tool
+      - slug: programming.go
+        name: {es: Go, en: Go}
+        category: tool
+
+  - slug: databases
+    name: {es: Bases de datos, en: Databases}
+    category: domain
+    children:
+      - slug: databases.postgres
+        name: {es: PostgreSQL, en: PostgreSQL}
+        category: tool
+      - slug: databases.redis
+        name: {es: Redis, en: Redis}
+        category: tool
+
+  - slug: finops
+    name: {es: FinOps, en: FinOps}
+    category: practice
+    aliases: [cloud cost, cost optimization]
+
+  - slug: platform-dx
+    name: {es: Plataforma interna y DX, en: Internal platform and DX}
+    category: practice
+    aliases: [developer experience, platform engineering, idx]
+
+labs:
+  - key: k3d-observability
+    title: {es: Clúster k3d con observabilidad, en: k3d cluster with observability}
+    description:
+      es: Levanta un clúster local con kind o k3d, despliega una app de ejemplo, Prometheus, Grafana y una alerta que se dispare.
+      en: Start a local kind or k3d cluster, deploy a sample app, Prometheus, Grafana and an alert that fires.
+    success_criterion:
+      es: Repo público con manifiestos, captura del dashboard y evidencia de la alerta disparada.
+      en: Public repo with manifests, dashboard screenshot and evidence of the fired alert.
+    estimated_hours: 10
+    covers: [containers.kubernetes, observability.prometheus, observability.grafana]
+
+  - key: terraform-module
+    title: {es: Módulo de Terraform con CI, en: Terraform module with CI}
+    description:
+      es: Crea un módulo con VPC, dos subredes e instancia; CI ejecuta fmt, validate y plan.
+      en: Create a module with a VPC, two subnets and an instance; CI runs fmt, validate and plan.
+    success_criterion:
+      es: Repo público con plan limpio en CI y README con uso, variables y decisiones.
+      en: Public repo with a clean plan in CI and a README with usage, variables and decisions.
+    estimated_hours: 8
+    covers: [iac.terraform, cicd.github-actions, cloud.aws]
+
+  - key: linux-troubleshooting
+    title: {es: Escenarios de troubleshooting de Linux, en: Linux troubleshooting scenarios}
+    description:
+      es: "Resuelve y documenta cuatro escenarios: disco lleno, OOM, DNS roto y servicio que no arranca."
+      en: "Solve and document four scenarios: full disk, OOM, broken DNS and a service that will not start."
+    success_criterion:
+      es: Documento con hipótesis, comandos, evidencia antes/después y prevención de cada escenario.
+      en: Document with hypotheses, commands, before/after evidence and prevention for each scenario.
+    estimated_hours: 6
+    covers: [linux.troubleshooting, linux.performance, networking.dns]
+
+  - key: slo-dashboard
+    title: {es: SLOs y error budget, en: SLOs and error budget}
+    description:
+      es: Define SLI/SLO para una app de ejemplo y construye el dashboard de error budget.
+      en: Define SLIs/SLOs for a sample app and build the error budget dashboard.
+    success_criterion:
+      es: Documento con SLOs justificados y dashboard con el error budget de 30 días.
+      en: Document with justified SLOs and a dashboard with the 30-day error budget.
+    estimated_hours: 6
+    covers: [sre.slo, observability.grafana, observability.prometheus]
+
+  - key: incident-postmortem
+    title: {es: Simulacro de incidente y postmortem, en: Incident drill and postmortem}
+    description:
+      es: Simula un incidente, practica el rol de incident commander y escribe un postmortem sin culpa.
+      en: Simulate an incident, practise the incident commander role and write a blameless postmortem.
+    success_criterion:
+      es: Postmortem con línea temporal, impacto, causas, acciones y dueños.
+      en: Postmortem with timeline, impact, causes, actions and owners.
+    estimated_hours: 4
+    covers: [sre.incidents, sre.postmortems]
+
+  - key: progressive-delivery
+    title: {es: CI/CD con despliegue progresivo, en: CI/CD with progressive delivery}
+    description:
+      es: Pipeline que construye, prueba, publica y despliega con canary o blue/green.
+      en: Pipeline that builds, tests, publishes and deploys with canary or blue/green.
+    success_criterion:
+      es: Pipeline funcionando con rollback documentado y una métrica de éxito.
+      en: Working pipeline with documented rollback and one success metric.
+    estimated_hours: 8
+    covers: [cicd, containers.kubernetes, observability]
+
+question_bank:
+  - category: troubleshooting
+    difficulty: 3
+    question:
+      es: "Un servidor tiene el disco al 100 %. ¿Cómo lo investigas y qué haces primero?"
+      en: "A server has a disk at 100%. How do you investigate it and what do you do first?"
+    expected_points:
+      es: [Identificar el montaje y el inodo, Localizar los archivos grandes, Comprobar logs y rotación, Evitar borrar a ciegas, Prevenir con alertas]
+      en: [Identify the mount and inode, Locate large files, Check logs and rotation, Avoid blind deletion, Prevent with alerts]
+  - category: troubleshooting
+    difficulty: 3
+    question:
+      es: "Un pod entra en CrashLoopBackOff. ¿Cuál es tu secuencia de diagnóstico?"
+      en: "A pod enters CrashLoopBackOff. What is your diagnostic sequence?"
+    expected_points:
+      es: [describe y logs, eventos, probes y recursos, imagen y configuración, rollback]
+      en: [describe and logs, events, probes and resources, image and config, rollback]
+  - category: system_design
+    difficulty: 4
+    question:
+      es: "Diseña un sistema de alertas para 200 servicios con baja fatiga de alertas."
+      en: "Design an alerting system for 200 services with low alert fatigue."
+    expected_points:
+      es: [SLOs y symptom-based alerts, deduplicación y agrupación, rutas y escalado, ownership, medición de ruido]
+      en: [SLOs and symptom-based alerts, deduplication and grouping, routing and escalation, ownership, noise measurement]
+  - category: technical
+    difficulty: 2
+    question:
+      es: "¿Qué ocurre desde que escribes una URL hasta que ves la página?"
+      en: "What happens from typing a URL until the page is displayed?"
+    expected_points:
+      es: [DNS, TCP/TLS, HTTP, balanceador, aplicación, caché]
+      en: [DNS, TCP/TLS, HTTP, load balancer, application, cache]
+  - category: technical
+    difficulty: 3
+    question:
+      es: "Explica cómo funciona un error budget y qué decisión permite tomar."
+      en: "Explain how an error budget works and what decision it enables."
+    expected_points:
+      es: [SLI, SLO, presupuesto restante, congelar cambios, priorización con producto]
+      en: [SLI, SLO, remaining budget, freeze changes, prioritisation with product]
+  - category: behavioral
+    difficulty: 2
+    question:
+      es: "Cuéntame un incidente en el que tuviste que comunicar malas noticias."
+      en: "Tell me about an incident where you had to communicate bad news."
+    expected_points:
+      es: [Contexto, impacto, transparencia, cadencia de updates, aprendizaje]
+      en: [Context, impact, transparency, update cadence, learning]
+
+rubrics:
+  - key: sre-troubleshooting
+    title: {es: Troubleshooting SRE, en: SRE troubleshooting}
+    criteria:
+      - es: "Delimita el impacto y el alcance"
+        en: "Bounds impact and scope"
+        weight: 1
+      - es: "Forma hipótesis verificables"
+        en: "Forms verifiable hypotheses"
+        weight: 1
+      - es: "Usa comandos y telemetría adecuados"
+        en: "Uses appropriate commands and telemetry"
+        weight: 1
+      - es: "Comunica y documenta"
+        en: "Communicates and documents"
+        weight: 1
+      - es: "Propone prevención"
+        en: "Proposes prevention"
+        weight: 1
+  - key: sre-system-design
+    title: {es: Diseño SRE, en: SRE design}
+    criteria:
+      - es: "Requisitos, SLOs y capacidad"
+        en: "Requirements, SLOs and capacity"
+        weight: 1
+      - es: "Componentes y flujo de datos"
+        en: "Components and data flow"
+        weight: 1
+      - es: "Fiabilidad, escalado y fallos"
+        en: "Reliability, scaling and failure"
+        weight: 1
+      - es: "Observabilidad y operación"
+        en: "Observability and operations"
+        weight: 1
+      - es: "Trade-offs y coste"
+        en: "Trade-offs and cost"
+        weight: 1

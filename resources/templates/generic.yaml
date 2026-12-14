@@ -1,0 +1,177 @@
+slug: generic
+name:
+  es: Genérico
+  en: Generic
+role_family: generic
+version: 1
+
+phases:
+  - key: diagnosis
+    order: 1
+    name:
+      es: Diagnóstico
+      en: Diagnosis
+    focus:
+      es: Investigar la empresa y el rol, validar los requisitos, autoevaluarte y medir la distancia real.
+      en: Research the company and role, validate requirements, self-assess and measure the real distance.
+    exit_criteria:
+      es: Investigación revisada al menos al 80 %, requisitos aceptados, autoevaluación completa y plan v1 comprometido.
+      en: Research reviewed at least 80%, requirements accepted, self-assessment complete and plan v1 committed.
+    default_days: 7
+  - key: fundamentals
+    order: 2
+    name:
+      es: Fundamentos
+      en: Fundamentals
+    focus:
+      es: Cerrar las brechas imprescindibles de nivel 0–1 con estudio dirigido y notas propias.
+      en: Close the must-have level 0–1 gaps with targeted study and your own notes.
+    exit_criteria:
+      es: Todos los imprescindibles en nivel ≥ 1 y al menos el 50 % en nivel ≥ 2.
+      en: Every must-have at level ≥ 1 and at least 50% at level ≥ 2.
+    default_days: 10
+  - key: practice
+    order: 3
+    name:
+      es: Práctica
+      en: Practice
+    focus:
+      es: Convertir conocimiento en evidencia con laboratorios y un proyecto de portfolio publicable.
+      en: Turn knowledge into evidence with labs and a publishable portfolio project.
+    exit_criteria:
+      es: Un proyecto publicado que cubra al menos 3 imprescindibles y el 80 % de imprescindibles en nivel objetivo o con riesgo aceptado.
+      en: One published project covering at least 3 must-haves and 80% of must-haves at target level or with accepted risk.
+    default_days: 14
+  - key: interviews
+    order: 4
+    name:
+      es: Entrevistas
+      en: Interviews
+    focus:
+      es: Construir historias, practicar respuestas, hacer simulacros y examinarte de los temas débiles.
+      en: Build stories, practise answers, run mock interviews and exam the weak topics.
+    exit_criteria:
+      es: Cobertura narrativa ≥ 80 %, tres simulacros con media ≥ 3,5/5 y dominio ≥ 70 % en los temas imprescindibles.
+      en: Narrative coverage ≥ 80%, three mocks averaging ≥ 3.5/5 and mastery ≥ 70% on must-have topics.
+    default_days: 10
+  - key: application
+    order: 5
+    name:
+      es: Candidatura
+      en: Application
+    focus:
+      es: Adaptar materiales, aplicar, preparar cada ronda y aprender del debrief.
+      en: Tailor materials, apply, prepare each round and learn from the debrief.
+    exit_criteria:
+      es: CV y carta adaptados, pitch de 60 segundos, aplicación enviada y debrief de cada ronda.
+      en: Tailored CV and cover letter, 60-second pitch, application sent and a debrief for every round.
+    default_days: 7
+
+task_types:
+  - key: learn
+    name: {es: Aprendizaje, en: Learning}
+  - key: lab
+    name: {es: Laboratorio, en: Lab}
+  - key: project
+    name: {es: Proyecto, en: Project}
+  - key: certification
+    name: {es: Certificación, en: Certification}
+  - key: story
+    name: {es: Historia STAR, en: STAR story}
+  - key: mock_interview
+    name: {es: Simulacro, en: Mock interview}
+  - key: application_material
+    name: {es: Material de candidatura, en: Application material}
+  - key: networking
+    name: {es: Networking, en: Networking}
+  - key: research
+    name: {es: Investigación, en: Research}
+
+behavioral_questions:
+  - {es: "Cuéntame un incidente que gestionaste y qué aprendiste.", en: "Tell me about an incident you handled and what you learned."}
+  - {es: "Describe un desacuerdo técnico y cómo lo resolviste.", en: "Describe a technical disagreement and how you resolved it."}
+  - {es: "Háblame de una vez que priorizaste bajo presión.", en: "Tell me about a time you prioritised under pressure."}
+  - {es: "¿Qué has automatizado y qué impacto tuvo?", en: "What did you automate and what impact did it have?"}
+  - {es: "Cuéntame un error propio y cómo lo corregiste.", en: "Tell me about a mistake of your own and how you fixed it."}
+  - {es: "¿Cómo explicas un problema técnico a alguien no técnico?", en: "How do you explain a technical problem to a non-technical person?"}
+
+questions_to_ask:
+  - {es: "¿Cómo se define el éxito en los primeros 90 días?", en: "How is success defined in the first 90 days?"}
+  - {es: "¿Quién está on-call y cómo se compensa?", en: "Who is on-call and how is it compensated?"}
+  - {es: "¿Cuál es el mayor riesgo de fiabilidad ahora mismo?", en: "What is the biggest reliability risk right now?"}
+  - {es: "¿Cómo se decide qué se construye y qué se compra?", en: "How do you decide what to build versus buy?"}
+  - {es: "¿Qué ha cambiado en el equipo en el último año?", en: "What has changed in the team over the last year?"}
+
+criterion_examples:
+  - type: binary_evidence
+    description:
+      es: Repo público con un clúster k3d, Prometheus y una alerta que se dispara; README con pasos.
+      en: Public repo with a k3d cluster, Prometheus and an alert that fires; README with steps.
+  - type: numeric_threshold
+    description:
+      es: Simulacro de troubleshooting ≥ 80/100 (parcial ≥ 60).
+      en: Troubleshooting mock ≥ 80/100 (partial ≥ 60).
+  - type: exam_score
+    description:
+      es: Autoexamen adaptativo de Linux avanzado ≥ 75 % (parcial ≥ 60 %).
+      en: Adaptive Linux advanced exam ≥ 75% (partial ≥ 60%).
+  - type: deadline
+    description:
+      es: CV adaptado y revisado antes del día 7.
+      en: Tailored CV reviewed before day 7.
+
+rubrics:
+  - key: troubleshooting
+    title: {es: Troubleshooting, en: Troubleshooting}
+    criteria:
+      - es: "Método sistemático"
+        en: "Systematic method"
+        weight: 1
+      - es: "Hipótesis y verificación"
+        en: "Hypotheses and verification"
+        weight: 1
+      - es: "Comandos y herramientas adecuados"
+        en: "Appropriate commands and tools"
+        weight: 1
+      - es: "Comunicación y actualizaciones"
+        en: "Communication and updates"
+        weight: 1
+      - es: "Resultado y prevención"
+        en: "Result and prevention"
+        weight: 1
+  - key: system_design
+    title: {es: Diseño de sistemas, en: System design}
+    criteria:
+      - es: "Requisitos y alcance"
+        en: "Requirements and scope"
+        weight: 1
+      - es: "Estimaciones y capacidad"
+        en: "Estimates and capacity"
+        weight: 1
+      - es: "Componentes y datos"
+        en: "Components and data"
+        weight: 1
+      - es: "Fiabilidad y escalado"
+        en: "Reliability and scaling"
+        weight: 1
+      - es: "Trade-offs"
+        en: "Trade-offs"
+        weight: 1
+      - es: "Observabilidad"
+        en: "Observability"
+        weight: 1
+  - key: behavioral
+    title: {es: Comportamiento, en: Behavioral}
+    criteria:
+      - es: "Situación y contexto"
+        en: "Situation and context"
+        weight: 1
+      - es: "Acción propia y decisiones"
+        en: "Own action and decisions"
+        weight: 1
+      - es: "Resultado medible"
+        en: "Measurable result"
+        weight: 1
+      - es: "Aprendizaje y honestidad"
+        en: "Learning and honesty"
+        weight: 1

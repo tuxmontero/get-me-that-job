@@ -29,5 +29,9 @@ class DatabaseSeeder extends Seeder
                 'email_verified_at' => now(),
             ],
         );
+
+        if ((bool) config('gmtj.seed_demo', false)) {
+            $this->call(DemoSeeder::class);
+        }
     }
 }
