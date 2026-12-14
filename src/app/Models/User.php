@@ -9,6 +9,8 @@ use Filament\Panel;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
@@ -22,6 +24,66 @@ class User extends Authenticatable implements FilamentUser
     public function canAccessPanel(Panel $panel): bool
     {
         return $panel->getId() === 'app';
+    }
+
+    /** @return HasOne<CandidateProfile, $this> */
+    public function profile(): HasOne
+    {
+        return $this->hasOne(CandidateProfile::class);
+    }
+
+    /** @return HasOne<AiSetting, $this> */
+    public function aiSetting(): HasOne
+    {
+        return $this->hasOne(AiSetting::class);
+    }
+
+    /** @return HasMany<Target, $this> */
+    public function targets(): HasMany
+    {
+        return $this->hasMany(Target::class);
+    }
+
+    /** @return HasMany<UserSkill, $this> */
+    public function userSkills(): HasMany
+    {
+        return $this->hasMany(UserSkill::class);
+    }
+
+    /** @return HasMany<Story, $this> */
+    public function stories(): HasMany
+    {
+        return $this->hasMany(Story::class);
+    }
+
+    /** @return HasMany<PortfolioProject, $this> */
+    public function portfolioProjects(): HasMany
+    {
+        return $this->hasMany(PortfolioProject::class);
+    }
+
+    /** @return HasMany<Application, $this> */
+    public function applications(): HasMany
+    {
+        return $this->hasMany(Application::class);
+    }
+
+    /** @return HasMany<ExamSession, $this> */
+    public function examSessions(): HasMany
+    {
+        return $this->hasMany(ExamSession::class);
+    }
+
+    /** @return HasMany<ReviewCard, $this> */
+    public function reviewCards(): HasMany
+    {
+        return $this->hasMany(ReviewCard::class);
+    }
+
+    /** @return HasMany<Contact, $this> */
+    public function contacts(): HasMany
+    {
+        return $this->hasMany(Contact::class);
     }
 
     /**

@@ -1,0 +1,100 @@
+<?php
+
+return [
+    'seed_demo' => (bool) env('SEED_DEMO', false),
+
+    'templates_path' => base_path('../resources/templates'),
+
+    'verdicts' => [
+        'pass_threshold' => 0.8,
+        'partial_threshold' => 0.5,
+        'mandatory_min_level' => 2,
+    ],
+
+    'readiness' => [
+        'experience_weight' => 0.5,
+        'knowledge_weight' => 0.5,
+        'mandatory_min_level' => 2,
+        'mandatory_penalty' => 0.6,
+    ],
+
+    'gaps' => [
+        'hours_per_level' => [
+            'learn' => 6,
+            'practice' => 10,
+            'build_project' => 20,
+            'certify' => 30,
+            'reframe_existing_experience' => 4,
+            'accept_risk' => 0,
+        ],
+        'default_strategy' => [
+            1 => 'learn',
+            2 => 'practice',
+            3 => 'build_project',
+            4 => 'build_project',
+        ],
+    ],
+
+    'capacity' => [
+        'weeks_per_month' => 4.345,
+    ],
+
+    'exam' => [
+        'mastery_half_life_days' => 30,
+        'mastery_levels' => [
+            'intermediate' => 55,
+            'advanced' => 75,
+            'expert' => 90,
+        ],
+        'confidence_evidence_target' => 8,
+        'adaptive' => [
+            'good_streak_to_increase' => 2,
+            'good_threshold' => 0.6,
+        ],
+        'self_grade_scores' => [
+            'again' => 0.0,
+            'hard' => 0.4,
+            'good' => 0.7,
+            'easy' => 1.0,
+        ],
+    ],
+
+    'spaced_repetition' => [
+        'initial_ease' => 2.5,
+        'minimum_ease' => 1.3,
+        'again_interval_days' => 1,
+        'hard_multiplier' => 1.2,
+        'easy_bonus' => 1.3,
+    ],
+
+    'linter' => [
+        'vague_verbs' => [
+            'es' => [
+                'mejorar', 'entender', 'comprender', 'revisar', 'familiarizarme',
+                'aprender sobre', 'conocer', 'apoyar', 'ayudar', 'optimizar',
+                'analizar', 'investigar', 'participar', 'colaborar', 'mirar',
+                'explorar', 'estudiar', 'profundizar', 'repasar', 'aprender',
+            ],
+            'en' => [
+                'improve', 'understand', 'comprehend', 'review', 'familiarize',
+                'learn about', 'get to know', 'support', 'help', 'optimize',
+                'analyze', 'investigate', 'participate', 'collaborate', 'look into',
+                'explore', 'study', 'deepen', 'practice', 'learn',
+            ],
+        ],
+        'artifact_terms' => [
+            'pr', 'pull request', 'ticket', 'issue', 'runbook', 'playbook', 'dashboard',
+            'document', 'documento', 'doc', 'informe', 'report', 'enlace', 'link', 'url',
+            'archivo', 'file', 'checklist', 'postmortem', 'adr', 'plan', 'diagram',
+            'diagrama', 'inventory', 'inventario', 'baseline', 'script', 'test', 'prueba',
+            'metric', 'métrica', 'slo', 'sli', 'on-call', 'screenshot', 'captura',
+            'email', 'correo', 'nota', 'note', 'tabla', 'table', 'mapa', 'map',
+            'página', 'pagina', 'page', 'repo', 'repositorio', 'repository',
+            'examen', 'exam', 'certificado', 'certificate',
+        ],
+        'date_terms' => [
+            'día', 'dia', 'day', 'semana', 'week', 'antes del', 'before', 'by',
+            'para el', 'due', 'antes de', 'fecha', 'date',
+        ],
+    ],
+];
