@@ -510,238 +510,84 @@ Reutilizados de First 90 (mismo diseño): **`success_criteria`** (polimórfico, 
    - Mañana: 1–3 compromisos con criterio "Hecho cuando…", sugeridos desde las tareas de la ruta; botón **"Bloquear el día"**.
    - Durante el día: registrar horas, adjuntar evidencia (repo, captura, nota).
    - Noche: cerrar el día → veredicto ✅ / 🟡 / ❌ con desglose + bitácora ligera (qué aprendí, bloqueos, energía).
-   - Encabezado: "Faltan 23 días para tu fecha objetivo · Fase: Práctica · Preparación: 64 %".
-5. **Revisión semanal** (cuestionario):
-   1. Veredicto de la semana primero (objetivos semanales, constancia, horas reales vs planificadas).
-   2. Brechas que se movieron esta semana (antes → después).
-   3. Análisis de causa de cada criterio fallido.
-   4. Opcional: `WeeklyCoach` (IA) resume la semana y sugiere ajustes (`proposed`).
-   5. **Re-planificar** si hace falta → nueva versión del plan con motivo; los veredictos pasados no cambian.
-   6. Fijar y bloquear los 3 objetivos de la semana siguiente.
-6. **Compuertas de fase** con criterios por defecto (editables antes de empezar la fase, bloqueados después):
-   | Compuerta | Criterios por defecto |
-   |---|---|
-   | Fin de **Diagnóstico** | Investigación revisada ≥ 80 %; requisitos aceptados; autoevaluación al 100 %; plan v1 comprometido |
-   | Fin de **Fundamentos** | Todas las brechas imprescindibles en nivel ≥ 1 y ≥ 50 % en nivel ≥ 2 |
-   | Fin de **Práctica** | ≥ 1 proyecto de portfolio publicado que cubra ≥ 3 imprescindibles; ≥ 80 % de imprescindibles en nivel objetivo o con estrategia aceptada |
-   | **Listo para aplicar** | Índice de preparación ≥ umbral (default 70 %); CV y carta adaptados con cobertura de palabras clave ≥ umbral; pitch de 60 s preparado |
-   | **Listo para entrevista técnica** | Cobertura narrativa ≥ 80 % de imprescindibles; ≥ 3 simulacros técnicos con media ≥ 3.5/5; **dominio ≥ 70 % en los temas de examen enlazados a los requisitos imprescindibles** (criterio `exam_score`); preguntas para el entrevistador preparadas; investigación de noticias de < 7 días |
-   - Revisión de compuerta: **avanzar**, **avanzar con deuda** (lo fallido pasa como tareas a la fase siguiente) o **extender** (re-planificar).
-7. **Calendario de veredictos** y **Scorecard** del objetivo (matriz día a día coloreada, % de días y semanas cumplidas, compuertas, proyección: "a este ritmo llegas a tu fecha objetivo con un índice de ~72 %").
-
-### Criterios de aceptación
-- [ ] Generar la ruta del objetivo demo con 10 h/semana y 6 semanas: si no cabe, la app lo dice y ofrece las 3 opciones.
-- [ ] Flujo diario completo con veredicto correcto y desglose.
-- [ ] Una compuerta muestra exactamente qué criterios faltan.
-- [ ] Re-planificar crea v2 con diff visible contra v1.
 
 ---
 
-## FASE 8 — Preparación de entrevistas
+## ANEXO C — CAMBIO TRANSVERSAL: múltiples perfiles, objetivos y modo foco
 
-**Objetivo:** llegar a cada entrevista con historias, respuestas practicadas y feedback medible.
+Este cambio se aplica sobre las fases 1–4 ya construidas. Las partes que dependen de fases posteriores quedan documentadas aquí y deben implementarse al llegar a esa fase.
 
-### Tareas
-1. **Banco de preguntas** (`QuestionGenerator` + plantilla + debriefs): por categoría y vinculado a requisitos. Incluye preguntas específicas de la empresa (de su producto, stack, incidentes públicos o noticias) y **preguntas para hacer al entrevistador** basadas en la investigación.
-2. **Constructor de historias STAR** (cuestionario): parte de una experiencia del perfil, guía cada sección con preguntas, pide una métrica de resultado, y vincula requisitos y valores de la empresa. La IA puede pulir la redacción **sin añadir hechos**; un diff muestra qué cambió.
-3. **Matriz de cobertura**: requisitos imprescindibles × historias/proyectos. Huecos en rojo → tarea sugerida ("necesitas una historia de gestión de incidentes").
-4. **Práctica por pregunta**: el usuario responde (texto; voz en v2) → `AnswerEvaluator` puntúa con la **rúbrica versionada** de la plantilla, señala puntos esperados que faltaron, y lista las **afirmaciones no respaldadas por el perfil**. Historial de intentos con tendencia.
-5. **Simulacro de entrevista** (`Interviewer`):
-   - Configuración: tipo (recruiter, técnica, troubleshooting, system design, comportamiento, hiring manager), duración, idioma (por defecto el del proceso), dificultad, foco en brechas.
-   - Chat por turnos con repreguntas realistas, temporizador visible.
-   - Al terminar: scorecard por criterio de la rúbrica, 3 fortalezas, 3 mejoras, preguntas que conviene repetir (se añaden al banco).
-   - Cada simulacro puede ser un criterio `ai_rubric` de un compromiso o una compuerta.
-6. **Preparación de una entrevista concreta** (por `interview_round`): checklist generado (repasar investigación reciente, historias clave para ese tipo de ronda, preguntas para el entrevistador, logística), con re-investigación de noticias si la última tiene > 7 días.
-7. **Debrief posterior** (cuestionario): preguntas que hicieron (→ banco), qué salió bien y mal, sensación 1–5, siguientes pasos; genera tareas de refuerzo.
+### C.1 Hechos únicos y perfiles como presentaciones
 
-### Criterios de aceptación
-- [ ] Una respuesta con una afirmación inventada (no está en el perfil) queda señalada por el evaluador.
-- [ ] Un simulacro de 20 min produce transcript + scorecard + preguntas al banco.
-- [ ] La matriz de cobertura muestra los huecos y genera tareas.
+- Los hechos son del **usuario**, no del perfil:
+  `profile_experiences` (con `user_id`), `user_skills`, `stories`, `portfolio_projects`, `topic_mastery`, exámenes, tarjetas de repaso y `contacts`.
+- `candidate_profiles` permite **N perfiles por usuario**. Campos nuevos: `name`, `role_family`, `default_language`, `is_default`, `archived_at`, `color`, `icon`.
+- `candidate_cvs` sigue siendo el CV base versionado **de cada perfil**.
+- Pivotes de presentación con `order` y `highlight`:
+  - `candidate_profile_experience`
+  - `candidate_profile_story`
+  - `candidate_profile_portfolio_project`
+- Cada `target` tiene `candidate_profile_id` obligatorio. Se puede mover un objetivo de perfil.
+- Editar una experiencia, historia o proyecto desde cualquier perfil actualiza **un único registro** del usuario.
 
----
+### C.2 WorkContext y filtrado
 
-## FASE 8B — Banco de preguntas y autoexámenes
+- `users.active_profile_id` y `users.active_target_id` persisten el contexto entre sesiones.
+- `WorkContext` es un singleton **scoped por request**:
+  - `profile()`, `target()`, `setProfile()`, `setTarget()`, `clear()`
+  - `targetsQuery()`, `targetIds()`, `applyTargetScope()`, `relevantSkillIds()`.
+- Selector de topbar de dos niveles: todos los perfiles → perfil → todos sus objetivos / objetivo.
+- **No** se usa multi-tenancy de Filament: hay vistas que cruzan objetivos.
+- Reglas de filtrado:
+  | Dato | Pertenece a | Foco en objetivo | Vista global/perfil |
+  |---|---|---|---|
+  | Investigación, requisitos, brechas, ruta, compuertas, aplicaciones, rondas, materiales | Objetivo | Solo ese objetivo | Todos, con columna/filtro "Objetivo" |
+  | Experiencias, habilidades, historias, proyectos, banco de preguntas, dominio | Usuario | Todos; resaltar los relevantes al objetivo | Todos |
+  | Compromisos diarios, bitácora, objetivos semanales, veredictos día/semana | Usuario; etiqueta N:M de objetivo | Etiquetados + generales | Todos |
+  | Exámenes | Usuario con `target_id` opcional | Ligados + generales | Todos |
+  | Notificaciones | Usuario con `target_id` opcional | Del objetivo + generales; agrupar el resto en contador | Todas |
+- **Modo foco**: con objetivo activo, "Hoy" y dashboard ocultan sugerencias/alertas de otros objetivos, salvo urgencias: entrevista < 48 h y fecha límite < 3 días.
+- Al crear un objetivo se pregunta "¿Pasar a foco en este objetivo?".
 
-**Objetivo:** un banco de preguntas grande y organizado por temas, con exámenes que gradúan el nivel del usuario, con o sin IA.
+### C.3 Horas y trabajo compartido
 
-### Tareas
-1. **Árbol de temas** de 0.12b como seeder bilingüe, enlazado a la taxonomía de habilidades.
-2. **Sistema de importación** (`php artisan gmtj:questions:import {source}` y página de administración "Fuentes de preguntas"):
-   - Un **adaptador por fuente** (patrón Strategy) que lee el Markdown del repositorio, extrae pregunta, respuesta (si la hay), sección/tema y nivel, y lo mapea a `exam_topics`, dificultad y tipo.
-   - Fuentes fijadas a un **commit concreto** (`pinned_commit`); el comando `--update` muestra cuántas preguntas nuevas, cambiadas y eliminadas hay antes de aplicar.
-   - **Deduplicación** por `content_hash` normalizado (y por similitud con pgvector si está activo).
-   - Siempre se guarda la fuente, la licencia y el enlace exacto a la pregunta original, y la UI muestra la atribución junto a cada pregunta.
-   - **Antes de añadir cualquier fuente, el agente verifica su licencia** y la registra; las fuentes sin licencia explícita **no se importan**.
-3. **Fuentes iniciales** (verifica de nuevo la licencia en el momento de implementar):
-   | Fuente | Contenido útil | Licencia | Cómo se usa |
-   |---|---|---|---|
-   | `chassing/linux-sysadmin-interview-questions` | Linux por niveles (Simple / Medium / Hard / Expert), redes, MySQL, DevOps | Unlicense (dominio público) | Se puede **incluir en el repo** como seed; se permiten derivados (traducción, versión opción múltiple) |
-   | `trimstray/test-your-sysadmin-skills` | Linux, redes, seguridad, por niveles (Junior / Regular / Senior / Guru), muchas con respuesta | MIT | Se puede **incluir en el repo** manteniendo el aviso de copyright y la licencia; se permiten derivados |
-   | `donnemartin/system-design-primer` | Diseño de sistemas: conceptos y ejercicios con soluciones | CC BY 4.0 | Se puede incluir con atribución; se permiten derivados indicando los cambios |
-   | `bregman-arie/devops-exercises` | El más amplio: AWS, Kubernetes, Linux, Terraform, contenedores, seguridad, Ansible, GCP, Azure, CI/CD, Git, DNS, observabilidad… | **CC BY-NC-ND 3.0** (no comercial, sin obras derivadas) | **No se incluye en el repo.** Importador **opcional y desactivado por defecto**: al activarlo, la instancia del usuario lo descarga directamente de GitHub para **uso personal**, con atribución, **sin modificar el texto** (sin traducirlo ni convertirlo a opción múltiple) y **excluido de cualquier exportación**. La UI muestra un aviso con la licencia antes de activarlo. Las respuestas/explicaciones de IA van aparte, en `question_annotations` |
-3b. **Importar desde una URL o archivo del usuario** (página "Importar preguntas" en Filament + `php artisan gmtj:questions:import-url {url}`):
-   - Entradas aceptadas: URL de un repo de GitHub/GitLab (o de un archivo dentro), URL de un archivo crudo (`.md`, `.json`, `.yaml`, `.csv`, `.txt`), URL de una página web, o **subida de archivo** con los mismos formatos.
-   - **Detección de formato** y parser correspondiente:
-     | Formato | Cómo se extrae | IA |
-     |---|---|---|
-     | JSON / YAML / CSV con el **esquema de importación documentado** | Determinista | No |
-     | Markdown | Heurísticas: bloques `<details><summary>`, títulos como pregunta + párrafo como respuesta, listas numeradas, patrones `Q:`/`A:` o `Pregunta:`/`Respuesta:`, secciones como tema o nivel | No (IA opcional para mejorar el resultado) |
-     | Repo completo | Recorre los `.md`/`.json`/`.yaml` del repo (con límite de tamaño) y aplica lo anterior | No |
-     | HTML / texto libre | `QuestionExtractor` (IA) convierte el contenido en preguntas estructuradas; sin IA, se intenta la heurística de Markdown sobre el texto limpio | Recomendada |
-   - **Vista previa obligatoria** (cuestionario): nº de preguntas encontradas, muestra de 10, mapeo de temas sugerido (con creación de temas nuevos si no existen, 0.13), dificultad por defecto o por sección, duplicados detectados contra el banco, y casillas para elegir qué importar.
-   - **Licencia y uso**: el formulario pide la licencia del contenido (lista SPDX, "desconocida" o "solo uso personal"). Por defecto, todo lo importado por URL queda como `redistributable = false` y **se excluye de exports** salvo que la licencia lo permita. Se guarda la URL, la fecha y el hash del contenido para la atribución. El usuario es responsable de respetar los términos del sitio; la app muestra ese aviso.
-   - **Re-sincronizar**: botón por fuente que vuelve a descargar, compara (ETag/hash) y muestra qué preguntas son nuevas, cambiadas o eliminadas antes de aplicar.
-   - **Seguridad**: solo `http`/`https`; protección SSRF (bloquear IPs privadas, loopback, link-local y metadatos cloud, también tras redirecciones); timeout y tamaño máximo configurables; el contenido importado se **sanea** (sin HTML/JS ejecutable) antes de mostrarlo en Filament; descargas en cola, guardadas en `./data/question-sources/`.
-   - **Esquema de importación** documentado en `docs/QUESTION_IMPORT_FORMAT.md` con ejemplos en JSON, YAML y CSV, para que el usuario pueda preparar sus propios pools:
-     ```yaml
-     source: { name: "Mi pool de Ceph", license: "personal-use", url: "https://…" }
-     questions:
-       - topic: storage/ceph          # se crea si no existe
-         difficulty: 3                # 1–4
-         type: open                   # open|scenario|multiple_choice|multi_select|true_false|command|ordering|design
-         language: en
-         prompt: "How does CRUSH decide where to place an object?"
-         reference_answer: "…"
-         key_points: ["placement groups", "CRUSH map/rules", "failure domains"]
-         options: []                  # solo para preguntas de opciones
-         correct: []                  # índices, comandos aceptados u orden
-         tags: [ceph, storage]
-     ```
-4. **Banco propio original** para cubrir huecos (temas con pocas preguntas en las fuentes, como Ceph, protocolos de storage, sistemas de archivos, Azure y GCP):
-   - El agente redacta un **seed inicial original** (no copiado de webs ni de libros), ~20–40 preguntas por tema con dificultad, tipo, respuesta de referencia y puntos clave, en ES y EN. Incluye preguntas objetivas para que haya examen sin IA.
-   - Con IA: `QuestionGenerator` crea preguntas nuevas por tema y dificultad (con respuesta y puntos clave), que entran como `needs_review` y el usuario aprueba en lote.
-   - **No hacer scraping** de webs de preguntas de entrevista (normalmente tienen copyright); solo fuentes con licencia abierta o contenido original.
-5. **Navegador del banco**: tabla de Filament con filtros (tema, dificultad, tipo, fuente, con/sin respuesta, estado, falladas por mí), búsqueda de texto completo, vista de pregunta con respuesta oculta tras un botón, atribución y botón "reportar".
-6. **Cuestionario "Nuevo autoexamen"**: temas (selección múltiple en el árbol), modo (0.12e), dificultad o rango, nº de preguntas, tiempo límite, idioma, "solo preguntas que no he visto", "ligar a mi objetivo".
-7. **Pantalla de examen** (Livewire): una pregunta por pantalla, barra de progreso, temporizador, indicador de dificultad actual (en adaptativo), guardado automático, "no lo sé" (cuenta como fallo pero se registra aparte).
-8. **Corrección**:
-   - Objetivas → `ObjectiveGrader` (instantáneo, sin IA).
-   - Abiertas → `ExamEvaluator` en cola con la rúbrica; si no hay IA, se muestra la respuesta de referencia y el usuario se autocalifica.
-   - Repreguntas (con IA): hasta 2 por pregunta en modo adaptativo/entrevista; cuentan en la puntuación de profundidad.
-9. **Resultados**: puntuación global, puntuación y **nivel estimado por tema**, preguntas falladas con explicación, puntos que faltaron, errores conceptuales, recursos sugeridos y botón "crear tareas de refuerzo en mi ruta" (`proposed`). Las preguntas falladas pasan a la repetición espaciada.
-10. **Repaso diario** (repetición espaciada): cola de tarjetas pendientes hoy, en la página "Hoy" y como posible compromiso diario ("repasar las 20 tarjetas pendientes" → criterio `count`).
-11. **Mapa de dominio**: heatmap temas × dificultad, tendencia por tema, temas más débiles y temas sin evaluar; enlace directo a "examinarme de esto".
-12. **Mantenimiento del banco con IA** (opcional): tarea que revisa preguntas marcadas o antiguas para detectar contenido obsoleto (ej. APIs de Kubernetes retiradas) y propone una anotación de corrección (nunca modifica el texto original de fuentes sin derivados).
+- `users.weekly_hours_available` es la capacidad real única del usuario.
+- Cada objetivo activo tiene `weekly_hours_allocation`. La suma de objetivos activos no puede superar el total; se avisa y se bloquea al comprometer.
+- `on_hold`, `rejected`, `withdrawn` y `accepted` liberan horas; la app sugiere redistribución.
+- `WeeklyHoursAllocator` implementa la comprobación y el resumen; la página **Reparto de horas** permite ajustar.
+- `CapacityPlanner::forTarget()` usa la asignación del objetivo.
+- `prep_tasks` se relaciona con objetivos mediante `prep_task_target` (`hours_shared`). Una tarea compartida completada avanza en todos sus objetivos.
+- El `RoadmapPlanner` (Fase 7) debe:
+  - proponer una sola tarea compartida cuando la misma brecha afecta a varios objetivos;
+  - repartir sus horas en el pivote;
+  - al completarla, reflejar el avance en todos los objetivos.
 
-### Criterios de aceptación
-- [ ] Desde clon limpio, el banco trae las fuentes permisivas y el seed propio (cientos de preguntas) sin necesidad de red ni de IA.
-- [ ] Sin key de OpenRouter: examen fijo de preguntas objetivas corregido automáticamente, modo tarjeta con autocalificación y repetición espaciada funcionando.
-- [ ] Con key: examen adaptativo de "Linux avanzado" de 10 preguntas que sube y baja de dificultad, corrige abiertas con rúbrica y termina con un nivel estimado por tema.
-- [ ] Activar el importador de `devops-exercises` muestra el aviso de licencia, importa sin modificar el texto y esas preguntas no aparecen en ningún export.
-- [ ] Importar desde una URL de Markdown público y desde un archivo YAML con el esquema documentado: vista previa correcta, temas nuevos propuestos, duplicados detectados, importación selectiva.
-- [ ] Una URL a `http://169.254.169.254/` o a una IP privada es rechazada (test de SSRF), también si llega por redirección.
-- [ ] Al aprobar un tema nuevo detectado en un objetivo (ej. "Nomad"), se enlaza a la habilidad, se buscan preguntas existentes y, con IA, se generan preguntas para revisar.
-- [ ] Cada pregunta muestra su fuente, licencia y enlace original.
-- [ ] Un resultado de examen actualiza `topic_mastery`, el dominio de las habilidades enlazadas y el índice de preparación.
-- [ ] Tests de `ObjectiveGrader`, `AdaptiveSelector`, `MasteryCalculator`, `SpacedRepetitionScheduler` y de cada adaptador de importación (con fixtures de Markdown).
+### C.4 Veredictos, dashboard, materiales y notificaciones (fases futuras)
 
----
+- **Fase 7**: día y semana son únicos por usuario; `period_verdict_target` agrupa el desglose por objetivo. Compuertas e índice de preparación siguen siendo por objetivo. La revisión semanal pregunta si sigue teniendo sentido el reparto de horas y permite ajustar o pausar objetivos.
+- **Fase 8B**: los exámenes siguen siendo del usuario y pueden estar ligados a un objetivo; los generales cuentan en la vista global.
+- **Fase 9**: `MaterialsWriter` usa el perfil del objetivo como base del CV y la carta, pero solo con hechos del usuario.
+- **Fase 10**:
+  - Vista global: tabla de objetivos con perfil, empresa/rol, pipeline, preparación, próxima fecha, horas asignadas vs reales y última compuerta; brechas compartidas; veredictos de día/semana, racha, tarjetas pendientes; reparto de horas.
+  - Vista de perfil: lo mismo limitado a sus objetivos y cobertura del perfil.
+  - Vista de objetivo en foco: dashboard por objetivo de la Fase 10.
+- **Fase 11**: notificaciones con `target_id` opcional; agrupar las de otros objetivos; mantener urgentes visibles.
 
-## FASE 9 — Materiales de candidatura y seguimiento del proceso
+### C.5 Migración de datos
 
-**Objetivo:** aplicar con materiales adaptados y no perder el hilo del proceso.
+- El perfil existente pasa a `is_default = true` y recibe un `name` (headline o "Perfil principal").
+- Todos los objetivos existentes se vinculan a ese perfil.
+- `profile_experiences.candidate_profile_id` se migra a `user_id`.
+- Las experiencias, historias y proyectos existentes se adjuntan al perfil por defecto con orden y highlight.
+- `users.weekly_hours_available` se rellena desde el perfil existente.
+- `targets.weekly_hours_allocation` se rellena desde `weekly_hours`.
 
-### Tareas
-1. **`MaterialsWriter`** en el idioma del proceso:
-   - **CV adaptado**: reordena y redacta viñetas a partir **solo** del perfil; resalta lo relevante para los requisitos. Muestra un diff contra el CV base.
-   - **Cobertura de palabras clave**: % de requisitos/términos de la oferta presentes en el CV de forma honesta; lista de ausentes con "¿lo tienes de verdad? → añádelo al perfil" o "es una brecha".
-   - Carta de presentación, resumen de LinkedIn, pitch de 60 s, emails (aplicación, seguimiento, agradecimiento tras entrevista).
-   - Exportación a Markdown y PDF; versiones guardadas.
-2. **Pipeline**: tablero kanban de objetivos por estado; por aplicación, sus rondas con fechas, entrevistadores (solo nombre y cargo públicos), checklist, debrief y resultado.
-3. **Recordatorios de seguimiento**: si pasan N días sin respuesta tras aplicar o tras una entrevista, sugerir email de seguimiento.
-4. **Networking**: contactos vinculados a un objetivo (referidos, empleados con los que habló el usuario), con próxima acción.
-5. **Cierre del objetivo**: oferta / rechazo / retirada, con retrospectiva (qué funcionó, qué no, qué brechas quedaron). Las brechas y lecciones alimentan el perfil y los próximos objetivos.
+### C.6 Criterios de aceptación añadidos
 
-### Criterios de aceptación
-- [ ] El CV adaptado no contiene ningún dato que no esté en el perfil (test con un perfil controlado).
-- [ ] El kanban del pipeline refleja los cambios de estado y las rondas.
-
----
-
-## FASE 10 — Dashboard, reportes y puente a First 90
-
-**Objetivo:** ver de un vistazo si se está llegando y llevarse el trabajo al nuevo puesto.
-
-### Tareas
-1. **Dashboard** (widgets de Filament, traducidos). Primera fila = **veredictos y preparación, no actividad**:
-   - Veredicto de ayer, proyección de la semana, compuerta actual, racha de días cumplidos.
-   - **Índice de preparación** del objetivo activo (con fórmula en tooltip) y su tendencia.
-   - Porcentajes de avance:
-     | Indicador | Cálculo |
-     |---|---|
-     | Tiempo hasta la fecha objetivo | días transcurridos / días totales |
-     | Requisitos imprescindibles cubiertos | en nivel objetivo / total |
-     | Brechas cerradas | brechas en 0 / brechas iniciales (ponderado) |
-     | Plan vs real | tareas al día / tareas que deberían estar hechas |
-     | Horas | horas reales / horas planificadas (semana y acumulado) |
-     | Investigación revisada | hallazgos revisados / total |
-     | Cobertura narrativa | imprescindibles con historia o proyecto / total |
-     | Simulacros | media de puntuación de los últimos 5 y tendencia |
-     | Dominio por temas | media de `topic_mastery` en los temas ligados al objetivo; mini-heatmap temas × dificultad |
-     | Repaso espaciado | tarjetas pendientes hoy y % de repasos al día |
-     | Exámenes | nº de autoexámenes de la semana y tendencia de puntuación |
-     | Constancia | días cumplidos / días de estudio; semanas cumplidas / semanas cerradas |
-     | **Preparación global** | índice ponderado configurable de lo anterior |
-   - Gasto de IA del mes vs presupuesto.
-   - Cuestionarios pendientes con botón para continuarlos.
-   - Si hay varios objetivos: tabla comparativa (preparación, fecha, estado del pipeline).
-2. **Reportes** (Markdown/PDF, en ES o EN): informe de la empresa, análisis de brechas, plan de preparación, reporte semanal, retrospectiva del objetivo.
-3. **Exportar / importar** un objetivo en JSON (portabilidad y backup).
-4. **Puente a First 90**: al marcar un objetivo como `accepted`, exportar un JSON compatible con la importación de First 90, con: investigación confirmada de la empresa, personas conocidas en el proceso (como stakeholders iniciales), brechas pendientes (como preguntas y metas de aprendizaje propuestas), lo que se dijo en las entrevistas sobre expectativas del rol (como contexto para la conversación de expectativas con el jefe) y el stack detectado (como áreas de diagnóstico). Documenta el formato en `docs/EXPORT_FORMAT.md`.
-
-### Criterios de aceptación
-- [ ] Cada porcentaje del dashboard tiene un test con el seeder de demo.
-- [ ] El export a First 90 valida contra un esquema JSON documentado.
-- [ ] Los reportes salen en ES y EN.
-
----
-
-## FASE 11 — Notificaciones, backups, seguridad y documentación
-
-### Tareas
-1. **Cierre automático de periodos** (jobs idempotentes, zona horaria del usuario, ventana de gracia).
-2. **Recordatorios**: compromisos del día sin definir; criterios sin evidencia a X horas del cierre; revisión semanal; fecha límite de aplicación cercana; entrevista en 48 h (con checklist); seguimiento pendiente; presupuesto de IA al 80 %.
-   - Canales: notificaciones de base de datos de Filament (siempre), email SMTP y **ntfy** o webhook (opcionales).
-3. **Backups** con `spatie/laravel-backup` (DB + archivos) escritos en `./data/backups/` (directorio del host, nunca un volumen), retención configurable, `make backup`, restauración documentada y probada. Documentar también el backup "en frío": parar los contenedores y copiar o sincronizar `./data/` completo (ej. con `rsync` o `restic` desde el host). Los backups contienen la API key cifrada: documentar que sin `APP_KEY` no se puede descifrar.
-4. **Seguridad**: MFA de Filament, rate limiting en login, cabeceras de seguridad, guía de reverse proxy con TLS (Traefik / Caddy / Nginx Proxy Manager) y `TRUSTED_PROXIES`. Revisión de que los prompts no incluyen datos privados (test).
-5. **Calidad**: cobertura ≥ 80 % en servicios de dominio, paridad de traducciones ES/EN (UI, plantillas, prompts), Pint y Larastan limpios, CI (GitHub Actions) sin llamadas reales a la IA.
-6. **Documentación** (`docs/`): `README.md` (instalación en 3 comandos, configuración de OpenRouter, costes aproximados, actualización, backup/restore), `USER_GUIDE.md` (del primer objetivo a la oferta), `TEMPLATES.md`, `QUESTION_IMPORT_FORMAT.md`, `PROMPTS.md` (cómo están versionados y cómo cambiarlos), `ARCHITECTURE.md`, `EXPORT_FORMAT.md`.
-
-### Criterios de aceptación
-- [ ] Restaurar un backup en otra instancia siguiendo solo la documentación.
-- [ ] Notificación ntfy de prueba recibida.
-- [ ] CI en verde.
-
----
-
-## Anexo A — Flujo de uso esperado
-
-| Momento | Qué hace el usuario en la app |
-|---|---|
-| Una vez | Completa "Mi perfil", sube CV, revisa habilidades sugeridas, configura OpenRouter y presupuesto |
-| Día 0 del objetivo | Crea el objetivo pegando la oferta; lanza la investigación |
-| Días 1–3 | Revisa hallazgos; acepta requisitos; se autoevalúa; ve brechas e índice de preparación |
-| Día 3–4 | Genera la ruta según sus horas y su fecha; la compromete (v1) |
-| Cada día | Compromisos con criterio → bloquea → evidencia → cierre con veredicto |
-| Cada semana | Veredicto semanal → brechas que se movieron → re-planifica si hace falta → 3 objetivos nuevos |
-| Fase Práctica | Laboratorios y proyecto de portfolio con evidencia pública |
-| Desde el día 1 | Autoexamen adaptativo de los temas del puesto para medir el punto de partida; repaso diario de tarjetas |
-| Fase Entrevistas | Historias STAR, matriz de cobertura, práctica por pregunta, simulacros, exámenes de los temas débiles |
-| Compuerta "Listo para aplicar" | CV y carta adaptados, cobertura de palabras clave, aplica |
-| Cada entrevista | Checklist previo + noticias recientes → entrevista → debrief |
-| Oferta aceptada | Retrospectiva + export a **First 90** |
-
-## Anexo B — Reglas para el agente
-- Si una instrucción choca con la versión real de una librería o de la API de OpenRouter, **prioriza la documentación oficial** y explica el cambio.
-- No añadas dependencias pesadas sin justificarlas.
-- No avances de fase por tu cuenta: termina, reporta y espera confirmación.
-- Si algo es ambiguo, propón 2 opciones con trade-offs y elige una razonable por defecto.
-- Toda pantalla, widget, notificación, reporte, plantilla y prompt nuevo se entrega en ES y EN.
-- `VerdictEngine`, `GapCalculator`, `ReadinessIndex` y el filtro de privacidad de la IA son componentes críticos: todo cambio con tests.
-- Nada generado por IA se guarda como definitivo sin pasar por el usuario.
-- Nunca inventar experiencia del usuario ni datos de la empresa sin fuente.
-- **Docker sin volúmenes**: cualquier servicio nuevo que necesite persistencia usa un subdirectorio de `./data/` como bind mount. Si una imagen declara `VOLUME`, monta esa ruta exacta para evitar volúmenes anónimos.
-- **Stack abierto**: no codifiques listas cerradas de tecnologías; todo nuevo tema o habilidad entra por base de datos, plantillas o el flujo de 0.13.
-- **Licencias del banco de preguntas**: verificar la licencia de cada fuente antes de importarla; respetar atribución; no incluir en el repo ni exportar contenido con licencia no comercial o sin derivados; no modificar el texto de fuentes sin derivados; no hacer scraping de webs sin licencia abierta. Las preguntas que redactes tú deben ser originales.
-- El orden de fases es: 1 → 2 → 3 → 4 → 5 → 6 → 7 → 8 → **8B** → 9 → 10 → 11. La parte sin IA de la 8B (banco, tarjetas, preguntas objetivas) puede adelantarse justo después de la Fase 3 si el usuario lo pide.
+- Migración sin pérdida: perfil por defecto y objetivos vinculados.
+- 2 perfiles × 2 objetivos = 4 objetivos; cambiar foco filtra cada resource según la tabla.
+- Una experiencia o historia editada se ve igual desde cualquier perfil.
+- 10 h/semana con 5 + 4 + 3 h muestra sobreasignación y bloquea el tercer plan.
+- Dos objetivos con la misma brecha generan una tarea compartida que avanza en ambos (Fase 7).
+- Pausar un objetivo libera sus horas y sugiere redistribución.
+- Tests de `WorkContext`, scopes y capacidad; todo en ES/EN.

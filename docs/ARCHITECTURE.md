@@ -85,3 +85,14 @@ Los servicios de dominio viven en `src/app/Services` y no dependen de Filament n
 - La búsqueda web usa `openrouter:web_search` (server tool), no el plugin obsoleto.
 - `provider.data_collection=deny` y, opcionalmente, `zdr=true`.
 - Las sugerencias del CV se revisan en `ProfileSuggestions`; nunca se aplican solas.
+
+
+## Múltiples perfiles y contexto de trabajo
+
+- Los hechos viven en el usuario: experiencias, skills, historias, proyectos, exámenes, dominio, tarjetas y contactos.
+- `candidate_profiles` es una presentación por tipo de rol. Los pivotes `candidate_profile_experience`, `candidate_profile_story` y `candidate_profile_portfolio_project` guardan orden y destacado.
+- Cada `target` cuelga de un perfil (`candidate_profile_id`).
+- `users.active_profile_id` y `users.active_target_id` guardan el contexto. `WorkContext` es scoped por request y expone `targetsQuery()`, `applyTargetScope()` y `relevantSkillIds()`.
+- La topbar ofrece dos niveles: todos los perfiles → perfil → todos sus objetivos / objetivo. No se usa multi-tenancy de Filament.
+- `WeeklyHoursAllocator` valida la suma de `weekly_hours_allocation` contra `users.weekly_hours_available`; los estados `on_hold`, `rejected`, `withdrawn` y `accepted` liberan horas.
+- `prep_task_target` permite una tarea compartida con `hours_shared`; el planificador de la Fase 7 la generará y el avance se refleja en todos los objetivos.

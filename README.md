@@ -104,4 +104,6 @@ Fase 2 completada: modelo de dominio, motor de veredictos, análisis de brechas,
 
 Fase 3 completada: perfil guiado, CV versionado con extracción de texto, habilidades con alias y anclas, alta de objetivos, página del objetivo con pestañas y selector de objetivo activo.
 
-Fase 4 completada: capa de IA con OpenRouter, ajustes y clave cifrada, catálogo de modelos, presupuesto, colas, caché, privacidad, uso/coste y `ProfileParser` con sugerencias revisables. El plan completo por fases está en `docs/PROMPT.md`.
+Fase 4 completada: capa de IA con OpenRouter, ajustes y clave cifrada, catálogo de modelos, presupuesto, colas, caché, privacidad, uso/coste y `ProfileParser` con sugerencias revisables.
+
+Cambio transversal aplicado: múltiples perfiles por usuario, hechos compartidos, contexto de trabajo perfil+objetivo, selector de dos niveles, modo foco, reparto de horas y esquema de tareas compartidas. El detalle y lo diferido por fase están en `docs/PROMPT.md` (Anexo C) y `docs/phases/change-multi-profile.md`.
