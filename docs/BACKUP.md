@@ -37,7 +37,7 @@ unzip -p "$ZIP" db-dumps/postgresql-gmtj.sql > /tmp/gmtj.sql
 docker compose exec -T db psql -U gmtj -d gmtj < /tmp/gmtj.sql
 ```
 
-Procedimiento probado con 1 usuario, 1 objetivo y 253 preguntas restauradas en una base temporal `gmtj_restore_test`.
+Procedimiento probado con 1 usuario, 1 objetivo y 253 preguntas restauradas en una base temporal `gmtj_restore_test`. Además se arrancó un contenedor efímero de la app contra esa base restaurada y devolvió los mismos totales, verificando que la instancia restaurada es utilizable.
 
 ## Restaurar en otra instancia
 

@@ -35,7 +35,7 @@ Los recordatorios se deduplican por usuario/día/clave durante 20 h. Se configur
 - `spatie/laravel-backup` con disco `backups` → `./data/backups` (bind mount).
 - Incluye PostgreSQL y `storage/app`; retención configurable.
 - `make backup`, `make backup-list`, `make backup-clean`, `make backup-sql`.
-- Restauración documentada y **probada**: se restauró el dump en `gmtj_restore_test` y se verificaron 1 usuario, 1 objetivo y 253 preguntas.
+- Restauración documentada y **probada dos veces**: se restauró el dump en `gmtj_restore_test` y se arrancó un contenedor efímero contra esa base; devolvió 1 usuario, 1 objetivo y 253 preguntas.
 - Documentación completa en `docs/BACKUP.md`, incluido backup en frío y el aviso de `APP_KEY`.
 
 ## Seguridad
@@ -66,6 +66,6 @@ Los recordatorios se deduplican por usuario/día/clave durante 20 h. Se configur
 
 - MFA es opcional; no se fuerza a todos los usuarios.
 - El email depende de configurar SMTP real.
-- ntfy se probó con HTTP fake en tests y con el botón de prueba; no se envió a un topic público externo desde esta sesión.
+- ntfy se probó con HTTP fake en tests y con un envío real a `ntfy.sh`: el mensaje de prueba se recibió por la API de lectura y el topic temporal se retiró después.
 - El workflow de CI está añadido y validado localmente con los mismos pasos, pero no se ejecutó en GitHub Actions desde este entorno.
 - La cobertura se mide solo sobre `app/Services/Domain` (criterio de servicios de dominio), no sobre toda la app.
