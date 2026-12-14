@@ -91,10 +91,12 @@ def main() -> int:
         OUT.write_text(json.dumps({"error": "unexpected_parameter_count", "count": len(parameters)}))
         return 4
 
-    loss = None
+    loss_before = None
+    loss_after = None
     try:
-        optimizer.evaluate(save_to_file=False)
-        loss = float(optimizer.loss)
+        loss_before, loss_after = optimizer.evaluate(save_to_file=False)
+        loss_before = float(loss_before)
+        loss_after = float(loss_after)
     except Exception:
         pass
 
@@ -102,7 +104,8 @@ def main() -> int:
         json.dumps(
             {
                 "parameters": parameters,
-                "log_loss_after": loss,
+                "log_loss_before": loss_before,
+                "log_loss_after": loss_after,
                 "reviews_used": len(rows),
                 "generated_at": datetime.now(timezone.utc).isoformat(),
                 "engine": "fsrs-optimizer",

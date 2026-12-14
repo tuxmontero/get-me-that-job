@@ -50,7 +50,7 @@ Estado: **cerrada**. El motor FSRS-6, los vectores oficiales, las tarjetas, los 
 - **`collection.anki21b` (zstd)** no se importa: el importador lo detecta y pide exportar una versión compatible o usar TSV.
 - Importar `.apkg` trae notas/tarjetas, tags y medios, pero **no importa `revlog`** ni restaura el historial FSRS de Anki.
 - La **exportación `.apkg` con genanki** queda pendiente; la exportación TSV (criterio de aceptación) sí está implementada.
-- El optimizador usa `fsrs-optimizer`; el build del contenedor no se ha ejecutado en esta máquina por el tamaño de sus dependencias (PyTorch). El perfil, el bind mount, los comandos y la importación/activación están implementados y probados a nivel de aplicación.
+- El optimizador usa `fsrs-optimizer` con **PyTorch CPU** (imagen de ~2,1 GB). El contenedor se construyó y se probó con 1 173 repasos sintéticos: escribió 21 parámetros y devolvió log-loss. La importación/activación también está cubierta por tests.
 - No se implementaron enterrar/marcar bandera/reportar tarjeta ni la conversión automática de preguntas falladas a tarjetas; el motor y el esquema ya soportan `buried_until`, `flag` y el origen `from_question`.
 
 ## Comandos

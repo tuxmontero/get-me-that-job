@@ -93,7 +93,7 @@ class SrsOptimizer
             'deck_id' => $deckId,
             'parameters' => $parameters,
             'source' => 'optimized',
-            'log_loss_before' => $previous?->log_loss_after,
+            'log_loss_before' => $data['log_loss_before'] ?? $previous?->log_loss_after,
             'log_loss_after' => $data['log_loss_after'] ?? null,
             'rmse_before' => $previous?->rmse_after,
             'rmse_after' => $data['rmse_after'] ?? null,
