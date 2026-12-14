@@ -7,7 +7,7 @@
 
 /data/*
 !/data/.gitkeep
-!/data/postgres/.gitkeep
+/data/postgres/.gitkeep
 !/data/redis/.gitkeep
 !/data/storage/.gitkeep
 !/data/question-sources/.gitkeep
