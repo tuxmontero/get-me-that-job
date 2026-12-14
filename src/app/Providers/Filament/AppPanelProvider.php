@@ -2,6 +2,8 @@
 
 namespace App\Providers\Filament;
 
+use App\Filament\Pages\AiSettings;
+use App\Filament\Pages\AiUsage;
 use App\Http\Middleware\SecurityHeaders;
 use App\Http\Middleware\SetLocale;
 use Filament\Actions\Action;
@@ -50,6 +52,14 @@ class AppPanelProvider extends PanelProvider
                 fn (): View => view('filament.topbar.target-selector'),
             )
             ->userMenuItems([
+                Action::make('ai_settings')
+                    ->label(fn (): string => __('ai.settings.title'))
+                    ->icon('heroicon-o-cog-6-tooth')
+                    ->url(fn (): string => AiSettings::getUrl()),
+                Action::make('ai_usage')
+                    ->label(fn (): string => __('ai.usage.navigation'))
+                    ->icon('heroicon-o-chart-bar')
+                    ->url(fn (): string => AiUsage::getUrl()),
                 Action::make('locale_es')
                     ->label(fn (): string => __('app.locale.spanish'))
                     ->icon('heroicon-o-language')

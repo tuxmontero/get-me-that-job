@@ -92,6 +92,12 @@ class User extends Authenticatable implements FilamentUser
         return $this->hasMany(MockInterview::class);
     }
 
+    /** @return HasMany<ProfileSuggestion, $this> */
+    public function profileSuggestions(): HasMany
+    {
+        return $this->hasMany(ProfileSuggestion::class);
+    }
+
     /**
      * Get the attributes that should be cast.
      *

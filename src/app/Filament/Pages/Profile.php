@@ -4,8 +4,12 @@ namespace App\Filament\Pages;
 
 use App\Models\CandidateProfile;
 use App\Models\ProfileExperience;
+use App\Models\ProfileSuggestion;
+use App\Services\Ai\AiCredential;
+use App\Services\Ai\ProfileParser;
 use App\Services\Cv\CvTextExtractor;
 use BackedEnum;
+use Filament\Actions\Action;
 use Filament\Forms\Components\CheckboxList;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\FileUpload;
@@ -94,6 +98,58 @@ class Profile extends Page
     public function getSubheading(): string|Htmlable|null
     {
         return __('profile.subheading');
+    }
+
+    public function getHeaderActions(): array
+    {
+        return [
+            Action::make('parseCv')
+                ->label(__('ai.profile.action'))
+                ->icon('heroicon-o-sparkles')
+                ->color('info')
+                ->disabled(fn (): bool => ! app(AiCredential::class)->configured(auth()->user())
+                    || blank($this->currentProfile()?->cv_text))
+                ->tooltip(fn (): string => ! app(AiCredential::class)->configured(auth()->user())
+                    ? __('ai.errors.not_configured')
+                    : __('ai.profile.action_help'))
+                ->action(function (): void {
+                    $profile = $this->currentProfile();
+
+                    if ($profile === null || blank($profile->cv_text)) {
+                        Notification::make()->title(__('ai.profile.no_cv'))->warning()->send();
+
+                        return;
+                    }
+
+                    try {
+                        app(ProfileParser::class)->queue(auth()->user(), (string) $profile->cv_text);
+
+                        Notification::make()
+                            ->title(__('ai.profile.queued'))
+                            ->body(__('ai.profile.queued_body'))
+                            ->success()
+                            ->actions([
+                                Action::make('viewRun')->label(__('ai.profile.view_run'))->url(AiUsage::getUrl()),
+                            ])
+                            ->send();
+                    } catch (Throwable $exception) {
+                        Notification::make()
+                            ->title(__('ai.profile.failed'))
+                            ->body(mb_substr($exception->getMessage(), 0, 300))
+                            ->danger()
+                            ->send();
+                    }
+                }),
+            Action::make('suggestions')
+                ->label(__('ai.profile.suggestions_action'))
+                ->icon('heroicon-o-list-bullet')
+                ->color('gray')
+                ->url(ProfileSuggestions::getUrl())
+                ->badge(fn (): int => ProfileSuggestion::query()
+                    ->where('user_id', auth()->id())
+                    ->where('status', 'proposed')
+                    ->count()),
+        ];
     }
 
     public static function getNavigationLabel(): string

@@ -16,10 +16,13 @@ class AiSetting extends Model
             'api_key' => 'encrypted',
             'web_search_enabled' => 'boolean',
             'web_search_max_results' => 'integer',
+            'web_search_max_uses' => 'integer',
             'web_search_include_domains' => 'array',
             'web_search_exclude_domains' => 'array',
             'provider_privacy_only' => 'boolean',
+            'provider_zdr' => 'boolean',
             'monthly_budget_usd' => 'float',
+            'last_tested_at' => 'datetime',
         ];
     }
 

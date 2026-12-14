@@ -5,6 +5,25 @@ return [
 
     'templates_path' => base_path('../resources/templates'),
 
+    'prompts_path' => base_path('../resources/prompts'),
+
+    'openrouter' => [
+        'base_url' => env('OPENROUTER_BASE_URL', 'https://openrouter.ai/api/v1'),
+        'referer' => env('OPENROUTER_REFERER', env('APP_URL', 'http://localhost:8091')),
+        'title' => env('OPENROUTER_TITLE', env('APP_NAME', 'Get Me That Job')),
+        'api_key' => env('OPENROUTER_API_KEY'),
+        'timeout' => (int) env('OPENROUTER_TIMEOUT', 180),
+    ],
+
+    'ai' => [
+        'default_model' => env('AI_DEFAULT_MODEL', 'openrouter/auto'),
+        'cache_ttl_seconds' => (int) env('AI_CACHE_TTL', 86400),
+        'monthly_budget_usd' => env('AI_MONTHLY_BUDGET_USD'),
+        'max_tokens' => (int) env('AI_MAX_TOKENS', 4000),
+        'temperature' => (float) env('AI_TEMPERATURE', 0.2),
+        'budget_warning_ratio' => 0.8,
+    ],
+
     'verdicts' => [
         'pass_threshold' => 0.8,
         'partial_threshold' => 0.5,
