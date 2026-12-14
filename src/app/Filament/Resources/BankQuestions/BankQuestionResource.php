@@ -44,7 +44,7 @@ class BankQuestionResource extends Resource
                     ->label(__('bank.fields.difficulty'))
                     ->badge()
                     ->formatStateUsing(fn (mixed $state): string => $state instanceof Difficulty ? $state->getLabel() : (string) $state)
-                    ->color(fn (mixed $state): string => (int) $state >= 3 ? 'warning' : 'gray'),
+                    ->color(fn (mixed $state): string => ($state instanceof Difficulty ? $state->value : (int) $state) >= 3 ? 'warning' : 'gray'),
                 TextColumn::make('type')
                     ->label(__('bank.fields.type'))
                     ->formatStateUsing(fn (mixed $state): string => $state instanceof QuestionType ? $state->getLabel() : (string) $state),
