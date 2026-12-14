@@ -5,21 +5,29 @@ namespace Database\Seeders;
 use App\Models\User;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\Hash;
 
 class DatabaseSeeder extends Seeder
 {
     use WithoutModelEvents;
 
-    /**
-     * Seed the application's database.
-     */
     public function run(): void
     {
-        // User::factory(10)->create();
+        $email = (string) config('admin.email', '');
+        $password = (string) config('admin.password', '');
 
-        User::factory()->create([
-            'name' => 'Test User',
-            'email' => 'test@example.com',
-        ]);
+        if ($email === '' || $password === '') {
+            return;
+        }
+
+        User::firstOrCreate(
+            ['email' => $email],
+            [
+                'name' => (string) config('admin.name', 'Get Me That Job Admin'),
+                'password' => Hash::make($password),
+                'locale' => config('app.locale', 'es'),
+                'email_verified_at' => now(),
+            ],
+        );
     }
 }
