@@ -100,4 +100,6 @@ La UI está disponible en español e inglés desde la v1. El selector está en e
 
 Fase 1 completada: infraestructura Docker, Laravel 13 + Filament 5, login bilingüe y persistencia en bind mounts.
 
-Fase 2 completada: modelo de dominio, motor de veredictos, análisis de brechas, índice de preparación, planificador de capacidad, servicios de exámenes y plantillas YAML. El plan completo por fases está en `docs/PROMPT.md`.
+Fase 2 completada: modelo de dominio, motor de veredictos, análisis de brechas, índice de preparación, planificador de capacidad, servicios de exámenes y plantillas YAML.
+
+Fase 3 completada: perfil guiado, CV versionado con extracción de texto, habilidades con alias y anclas, alta de objetivos, página del objetivo con pestañas y selector de objetivo activo. El plan completo por fases está en `docs/PROMPT.md`.

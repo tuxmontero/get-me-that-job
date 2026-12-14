@@ -65,3 +65,12 @@ La `APP_KEY` se genera en el primer arranque y se guarda en `./data/storage/.app
 - **IA**: `ai_settings` y `ai_runs` preparados para la Fase 4.
 
 Los servicios de dominio viven en `src/app/Services` y no dependen de Filament ni de HTTP. Las fórmulas y umbrales están en `src/config/gmtj.php` y se prueban en `src/tests/Feature`.
+
+
+## Interfaz de Fase 3
+
+- El panel incluye **Mi perfil**, **Objetivos** y **Habilidades**; el objetivo activo se elige en la topbar.
+- El perfil y el objetivo se crean con wizards de Filament 5. El CV se sube a `data/storage/private/cvs` y se versiona por perfil.
+- `CvTextExtractor` soporta Markdown/TXT, DOCX (ZipArchive) y PDF (`pdftotext`).
+- `gmtj:taxonomy:sync` importa las skills de las plantillas YAML sin borrar las del usuario.
+- La página del objetivo usa pestañas Alpine con estados vacíos explícitos para las fases aún no construidas.
