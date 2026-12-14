@@ -1,6 +1,6 @@
 # Fase 8B — Banco de preguntas y autoexámenes (entrega parcial)
 
-Estado: **en progreso**. No se declara cerrada porque falta la corrección de respuestas abiertas con IA y los vectores FSRS pertenecen a la 8C.
+Estado: **cerrada** (8B). La validación con vectores oficiales, Anki `.apkg`, estadísticas y optimizador pertenecen a la 8C.
 
 ## Implementado
 
@@ -20,13 +20,13 @@ Estado: **en progreso**. No se declara cerrada porque falta la corrección de re
 - El resultado actualiza `topic_mastery`, actualiza el índice de preparación del objetivo y guarda niveles estimados.
 - **Importación** YAML/JSON/CSV/TSV/Markdown desde URL o archivo, con vista previa, deduplicación, temas nuevos, licencia y `redistributable=false` por defecto.
 - **SSRF**: bloqueo de loopback, IPs privadas, link-local, metadata cloud, credenciales en URL y redirecciones peligrosas.
-- Tests: `FsrsSchedulerTest`, `CardReviewServiceTest`, `QuestionBankSeedTest`, `QuestionImportTest`, `ChassingAdapterTest`, `ExamFlowTest` y los tests previos de `ObjectiveGrader`, `AdaptiveSelector` y `MasteryCalculator`.
+- **`ExamEvaluator` con IA** para respuestas abiertas: prompt/schema versionado, cola `ai`, rúbrica 0–5, puntos cubiertos/faltantes, errores conceptuales, feedback y repregunta; la página de examen hace polling y cae a autocalificación si no hay clave o falla la IA.
+- Tests: `FsrsSchedulerTest`, `CardReviewServiceTest`, `ExamEvaluatorTest`, `QuestionBankSeedTest`, `QuestionImportTest`, `ChassingAdapterTest`, `ExamFlowTest` y los tests previos de `ObjectiveGrader`, `AdaptiveSelector` y `MasteryCalculator`.
 
-## Pendiente para cerrar 8B/8C
+## Pendiente para 8C
 
-- **Corrección de respuestas abiertas con IA** (`ExamEvaluator`) y feedback con rúbrica. Sin IA, la autocalificación funciona.
 - **Vectores FSRS oficiales** generados con py-fsrs; se exigen en la 8C.
-- **Importación Anki `.apkg`** con medios/tags y exportación `.apkg`; es alcance de 8C.
+- **Importación Anki `.apkg`** con medios/tags y exportación `.apkg`.
 - Adaptadores completos para `trimstray` y `system-design-primer` (hoy solo metadatos).
 - Página de mantenimiento del banco con IA.
 - Criterio `srs`, estadísticas de memoria, `srs-tools` y optimizador: 8C.
