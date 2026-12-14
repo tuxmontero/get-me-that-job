@@ -2,12 +2,14 @@
 
 namespace App\Filament\Pages;
 
+use App\Enums\RoleFamily;
 use App\Models\CandidateProfile;
 use App\Models\ProfileExperience;
 use App\Models\ProfileSuggestion;
 use App\Services\Ai\AiCredential;
 use App\Services\Ai\ProfileParser;
 use App\Services\Cv\CvTextExtractor;
+use App\Support\WorkContext;
 use BackedEnum;
 use Filament\Actions\Action;
 use Filament\Forms\Components\CheckboxList;
@@ -50,16 +52,19 @@ class Profile extends Page
     {
         $user = Auth::user();
 
-        return $user?->profile;
+        return app(WorkContext::class)->profile() ?? $user?->profile;
     }
 
     public function mount(): void
     {
+        app(WorkContext::class)->refresh();
+
         $profile = $this->currentProfile();
-        $experiences = $profile?->experiences()
+        $experiences = (Auth::user()?->profileExperiences() ?? collect())
             ->orderByDesc('start_date')
             ->get()
             ->map(fn (ProfileExperience $experience): array => [
+                'id' => $experience->id,
                 'company' => $experience->company,
                 'role' => $experience->role,
                 'start_date' => $experience->start_date?->toDateString(),
@@ -77,7 +82,7 @@ class Profile extends Page
             'current_role' => $profile?->current_role,
             'location' => $profile?->location,
             'work_authorization' => $profile?->work_authorization,
-            'weekly_hours_available' => data_get($profile, 'weekly_hours_available', 10),
+            'weekly_hours_available' => data_get(Auth::user(), 'weekly_hours_available', 10),
             'preferred_study_days' => data_get($profile, 'preferred_study_days', []),
             'links' => data_get($profile, 'links', []),
             'languages' => data_get($profile, 'languages', []),
@@ -199,6 +204,7 @@ class Profile extends Page
                             Repeater::make('experiences')
                                 ->label(__('profile.fields.experiences'))
                                 ->schema([
+                                    TextInput::make('id')->hidden(),
                                     TextInput::make('company')
                                         ->label(__('profile.fields.company'))
                                         ->required()
@@ -317,23 +323,34 @@ class Profile extends Page
         $data = $this->form->getState();
         $cvPath = $data['cv'] ?? null;
         $experiences = is_array($data['experiences'] ?? null) ? $data['experiences'] : [];
+        $weeklyHours = $data['weekly_hours_available'] ?? null;
 
-        unset($data['cv'], $data['experiences']);
+        unset($data['cv'], $data['experiences'], $data['weekly_hours_available']);
 
-        $profile = DB::transaction(function () use ($data, $experiences): CandidateProfile {
-            $profile = CandidateProfile::query()->updateOrCreate(
-                ['user_id' => Auth::id()],
-                $data,
-            );
+        $user = Auth::user();
 
-            $profile->experiences()->delete();
+        $profile = DB::transaction(function () use ($data, $experiences, $weeklyHours, $user): CandidateProfile {
+            $profile = app(WorkContext::class)->profile()
+                ?? $user->profile
+                ?? CandidateProfile::query()->create([
+                    'user_id' => $user->id,
+                    'name' => 'Perfil principal',
+                    'role_family' => RoleFamily::Generic,
+                    'default_language' => $user->locale ?? 'es',
+                    'is_default' => true,
+                ]);
+
+            $profile->update($data);
+            $user->update(['weekly_hours_available' => $weeklyHours]);
+
+            $keptIds = [];
 
             foreach ($experiences as $row) {
                 if (! is_array($row) || blank($row['company'] ?? null) || blank($row['role'] ?? null)) {
                     continue;
                 }
 
-                $profile->experiences()->create([
+                $attributes = [
                     'company' => (string) $row['company'],
                     'role' => (string) $row['role'],
                     'start_date' => $row['start_date'] ?? null,
@@ -341,11 +358,31 @@ class Profile extends Page
                     'description' => $row['description'] ?? null,
                     'achievements' => $row['achievements'] ?? null,
                     'technologies' => is_array($row['technologies'] ?? null) ? $row['technologies'] : [],
-                ]);
+                ];
+
+                $experienceId = is_numeric($row['id'] ?? null)
+                    ? $user->profileExperiences()->whereKey((int) $row['id'])->value('id')
+                    : null;
+
+                if ($experienceId !== null) {
+                    $user->profileExperiences()->whereKey($experienceId)->update($attributes);
+                } else {
+                    $experienceId = $user->profileExperiences()->create($attributes)->id;
+                }
+
+                $keptIds[] = (int) $experienceId;
+            }
+
+            foreach ($keptIds as $index => $id) {
+                if (! $profile->experiences()->whereKey($id)->exists()) {
+                    $profile->experiences()->attach($id, ['order' => $index + 1, 'highlight' => false]);
+                }
             }
 
             return $profile;
         });
+
+        app(WorkContext::class)->setProfile($profile);
 
         $notification = Notification::make()->title(__('profile.notifications.saved'))->success();
 

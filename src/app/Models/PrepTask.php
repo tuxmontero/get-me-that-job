@@ -62,6 +62,12 @@ class PrepTask extends Model implements HasSuccessCriteria
         return $this->belongsTo(Gap::class);
     }
 
+    /** @return BelongsToMany<Target, $this> */
+    public function targets(): BelongsToMany
+    {
+        return $this->belongsToMany(Target::class, 'prep_task_target')->withPivot('hours_shared');
+    }
+
     /** @return BelongsToMany<\App\Models\Resource, $this> */
     public function resources(): BelongsToMany
     {

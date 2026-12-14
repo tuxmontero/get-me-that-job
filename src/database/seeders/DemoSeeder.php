@@ -96,6 +96,7 @@ class DemoSeeder extends Seeder
                 'role_title' => 'Senior Site Reliability Engineer',
             ],
             [
+                'candidate_profile_id' => $profile->id,
                 'company_website' => 'https://northwind.example',
                 'role_family' => RoleFamily::Sre,
                 'seniority' => Seniority::Senior,

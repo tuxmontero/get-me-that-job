@@ -2,8 +2,11 @@
 
 namespace App\Models;
 
+use App\Enums\RoleFamily;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
@@ -19,6 +22,13 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * @property array<string, mixed>|null $links
  * @property array<int, mixed>|null $languages
  * @property string|null $cv_text
+ * @property string $name
+ * @property RoleFamily $role_family
+ * @property string $default_language
+ * @property bool $is_default
+ * @property string|null $color
+ * @property string|null $icon
+ * @property int $user_id
  */
 class CandidateProfile extends Model
 {
@@ -35,6 +45,9 @@ class CandidateProfile extends Model
             'languages' => 'array',
             'years_experience' => 'float',
             'weekly_hours_available' => 'float',
+            'role_family' => RoleFamily::class,
+            'is_default' => 'boolean',
+            'archived_at' => 'datetime',
         ];
     }
 
@@ -50,9 +63,42 @@ class CandidateProfile extends Model
         return $this->hasMany(CandidateCv::class);
     }
 
-    /** @return HasMany<ProfileExperience, $this> */
-    public function experiences(): HasMany
+    /** @return BelongsToMany<ProfileExperience, $this> */
+    public function experiences(): BelongsToMany
     {
-        return $this->hasMany(ProfileExperience::class);
+        return $this->belongsToMany(ProfileExperience::class, 'candidate_profile_experience')
+            ->withPivot(['order', 'highlight'])
+            ->orderByPivot('order');
+    }
+
+    /** @return BelongsToMany<Story, $this> */
+    public function stories(): BelongsToMany
+    {
+        return $this->belongsToMany(Story::class, 'candidate_profile_story')
+            ->withPivot(['order', 'highlight'])
+            ->orderByPivot('order');
+    }
+
+    /** @return BelongsToMany<PortfolioProject, $this> */
+    public function portfolioProjects(): BelongsToMany
+    {
+        return $this->belongsToMany(PortfolioProject::class, 'candidate_profile_portfolio_project')
+            ->withPivot(['order', 'highlight'])
+            ->orderByPivot('order');
+    }
+
+    /** @return HasMany<Target, $this> */
+    public function targets(): HasMany
+    {
+        return $this->hasMany(Target::class);
+    }
+
+    /**
+     * @param  Builder<CandidateProfile>  $query
+     * @return Builder<CandidateProfile>
+     */
+    public function scopeActive(Builder $query): Builder
+    {
+        return $query->whereNull('archived_at');
     }
 }

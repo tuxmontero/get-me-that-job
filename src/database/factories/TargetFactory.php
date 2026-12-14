@@ -6,6 +6,7 @@ use App\Enums\RoleFamily;
 use App\Enums\Seniority;
 use App\Enums\TargetStatus;
 use App\Enums\WorkMode;
+use App\Models\CandidateProfile;
 use App\Models\Target;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
@@ -19,6 +20,15 @@ class TargetFactory extends Factory
     {
         return [
             'user_id' => User::factory(),
+            'candidate_profile_id' => fn (array $attributes): int => CandidateProfile::query()->firstOrCreate(
+                ['user_id' => $attributes['user_id']],
+                [
+                    'name' => 'Perfil principal',
+                    'role_family' => RoleFamily::Sre,
+                    'default_language' => 'es',
+                    'is_default' => true,
+                ],
+            )->id,
             'company_name' => fake()->company(),
             'company_website' => 'https://'.fake()->domainName(),
             'role_title' => 'Senior Site Reliability Engineer',

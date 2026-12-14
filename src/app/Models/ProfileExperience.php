@@ -5,6 +5,7 @@ namespace App\Models;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\Pivot;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 /**
@@ -15,6 +16,8 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * @property string|null $description
  * @property string|null $achievements
  * @property array<int, mixed>|null $technologies
+ * @property int $user_id
+ * @property Pivot|null $pivot
  */
 class ProfileExperience extends Model
 {
@@ -32,9 +35,9 @@ class ProfileExperience extends Model
         ];
     }
 
-    /** @return BelongsTo<CandidateProfile, $this> */
-    public function profile(): BelongsTo
+    /** @return BelongsTo<User, $this> */
+    public function user(): BelongsTo
     {
-        return $this->belongsTo(CandidateProfile::class, 'candidate_profile_id');
+        return $this->belongsTo(User::class);
     }
 }

@@ -45,7 +45,7 @@ it('saves the profile and its experiences through the wizard', function (): void
     $profile = CandidateProfile::query()->where('user_id', auth()->id())->firstOrFail();
 
     expect($profile->headline)->toBe('Linux engineer moving into SRE')
-        ->and($profile->weekly_hours_available)->toBe(10.0)
+        ->and(auth()->user()->fresh()->weekly_hours_available)->toBe(10.0)
         ->and($profile->preferred_study_days)->toBe(['tuesday', 'thursday'])
         ->and($profile->links[0]['label'])->toBe('GitHub')
         ->and($profile->experiences()->count())->toBe(1)

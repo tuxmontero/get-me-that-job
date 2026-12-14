@@ -9,12 +9,13 @@ use Filament\Panel;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
-#[Fillable(['name', 'email', 'password', 'locale'])]
+#[Fillable(['name', 'email', 'password', 'locale', 'active_profile_id', 'active_target_id', 'weekly_hours_available'])]
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable implements FilamentUser
 {
@@ -29,7 +30,25 @@ class User extends Authenticatable implements FilamentUser
     /** @return HasOne<CandidateProfile, $this> */
     public function profile(): HasOne
     {
-        return $this->hasOne(CandidateProfile::class);
+        return $this->hasOne(CandidateProfile::class)->where('is_default', true);
+    }
+
+    /** @return HasMany<CandidateProfile, $this> */
+    public function profiles(): HasMany
+    {
+        return $this->hasMany(CandidateProfile::class)->orderByDesc('is_default')->orderBy('name');
+    }
+
+    /** @return BelongsTo<CandidateProfile, $this> */
+    public function activeProfile(): BelongsTo
+    {
+        return $this->belongsTo(CandidateProfile::class, 'active_profile_id');
+    }
+
+    /** @return BelongsTo<Target, $this> */
+    public function activeTarget(): BelongsTo
+    {
+        return $this->belongsTo(Target::class, 'active_target_id');
     }
 
     /** @return HasOne<AiSetting, $this> */
@@ -98,6 +117,12 @@ class User extends Authenticatable implements FilamentUser
         return $this->hasMany(ProfileSuggestion::class);
     }
 
+    /** @return HasMany<ProfileExperience, $this> */
+    public function profileExperiences(): HasMany
+    {
+        return $this->hasMany(ProfileExperience::class);
+    }
+
     /**
      * Get the attributes that should be cast.
      *
@@ -108,6 +133,9 @@ class User extends Authenticatable implements FilamentUser
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
+            'active_profile_id' => 'integer',
+            'active_target_id' => 'integer',
+            'weekly_hours_available' => 'float',
         ];
     }
 }

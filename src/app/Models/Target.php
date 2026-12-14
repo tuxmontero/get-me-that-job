@@ -13,6 +13,7 @@ use Database\Factories\TargetFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
@@ -28,6 +29,9 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * @property Carbon|null $application_deadline
  * @property Carbon|null $target_ready_date
  * @property float|null $weekly_hours
+ * @property float|null $weekly_hours_allocation
+ * @property int $candidate_profile_id
+ * @property CandidateProfile $candidateProfile
  * @property float|null $readiness_index
  * @property string|null $process_language
  * @property int|null $id
@@ -54,6 +58,7 @@ class Target extends Model implements HasSuccessCriteria
             'readiness_index' => 'float',
             'ai_budget_usd' => 'float',
             'weekly_hours' => 'float',
+            'weekly_hours_allocation' => 'float',
             'research_requested' => 'boolean',
         ];
     }
@@ -62,6 +67,12 @@ class Target extends Model implements HasSuccessCriteria
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
+    }
+
+    /** @return BelongsTo<CandidateProfile, $this> */
+    public function candidateProfile(): BelongsTo
+    {
+        return $this->belongsTo(CandidateProfile::class);
     }
 
     /** @return HasMany<Requirement, $this> */
@@ -74,6 +85,12 @@ class Target extends Model implements HasSuccessCriteria
     public function researchReports(): HasMany
     {
         return $this->hasMany(ResearchReport::class);
+    }
+
+    /** @return BelongsToMany<PrepTask, $this> */
+    public function prepTasks(): BelongsToMany
+    {
+        return $this->belongsToMany(PrepTask::class, 'prep_task_target')->withPivot('hours_shared');
     }
 
     /** @return HasMany<PrepPlan, $this> */

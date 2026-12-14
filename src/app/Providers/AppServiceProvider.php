@@ -4,6 +4,7 @@ namespace App\Providers;
 
 use App\Services\Ai\LlmGateway;
 use App\Services\Ai\OpenRouterGateway;
+use App\Support\WorkContext;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -14,6 +15,7 @@ class AppServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->singleton(LlmGateway::class, OpenRouterGateway::class);
+        $this->app->scoped(WorkContext::class);
     }
 
     /**

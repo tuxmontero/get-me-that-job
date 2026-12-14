@@ -4,6 +4,7 @@ namespace App\Services\Ai;
 
 use App\Enums\SkillCategory;
 use App\Models\CandidateProfile;
+use App\Models\ProfileExperience;
 use App\Models\ProfileSuggestion;
 use App\Models\Skill;
 use App\Models\UserSkill;
@@ -39,7 +40,8 @@ class ProfileSuggestionManager
 
         $payload = $suggestion->payload;
 
-        $profile->experiences()->create([
+        $experience = ProfileExperience::query()->create([
+            'user_id' => $suggestion->user_id,
             'company' => (string) ($payload['company'] ?? ''),
             'role' => (string) ($payload['role'] ?? ''),
             'start_date' => filled($payload['start_date'] ?? null) ? $payload['start_date'] : null,
@@ -47,6 +49,10 @@ class ProfileSuggestionManager
             'description' => $payload['description'] ?? null,
             'achievements' => $payload['achievements'] ?? null,
             'technologies' => is_array($payload['technologies'] ?? null) ? $payload['technologies'] : [],
+        ]);
+
+        $profile->experiences()->syncWithoutDetaching([
+            $experience->id => ['order' => $profile->experiences()->count() + 1, 'highlight' => true],
         ]);
     }
 

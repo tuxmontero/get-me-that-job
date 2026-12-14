@@ -43,6 +43,9 @@
                                 {{ $target->company_name }} · {{ $target->location ?? __('targets.remote_unknown') }}
                                 · {{ $target->work_mode->getLabel() }}
                             </div>
+                            <div style="margin-top: .15rem; font-size: .76rem; color: var(--gray-500);">
+                                {{ __('targets.card.profile', ['profile' => $target->candidateProfile?->name ?? '—']) }}
+                            </div>
                             <div style="margin-top: .35rem; font-size: .78rem; color: var(--gray-500);">
                                 {{ __('targets.card.requirements', ['count' => $target->requirements_count]) }}
                                 @if ($target->readiness_index !== null)

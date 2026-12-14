@@ -5,8 +5,8 @@ namespace App\Filament\Pages;
 use App\Enums\TargetStatus;
 use App\Models\Target;
 use App\Services\Templates\TemplateRepository;
-use App\Support\ActiveTarget;
 use App\Support\BilingualText;
+use App\Support\WorkContext;
 use BackedEnum;
 use Filament\Actions\Action;
 use Filament\Forms\Components\DatePicker;
@@ -39,7 +39,7 @@ class ViewTarget extends Page
         $user = auth()->user();
         $target = is_numeric($id)
             ? $user?->targets()->whereKey((int) $id)->first()
-            : app(ActiveTarget::class)->get();
+            : app(WorkContext::class)->target();
 
         if ($target === null) {
             $this->redirect(Targets::getUrl());
@@ -50,7 +50,7 @@ class ViewTarget extends Page
         Gate::authorize('view', $target);
 
         $this->target = $target;
-        app(ActiveTarget::class)->set($target);
+        app(WorkContext::class)->setTarget($target);
 
         $definition = $target->template_key !== null
             ? app(TemplateRepository::class)->find($target->template_key)
@@ -98,7 +98,7 @@ class ViewTarget extends Page
                     'location' => $this->target?->location,
                     'target_ready_date' => $this->target?->target_ready_date?->toDateString(),
                     'application_deadline' => $this->target?->application_deadline?->toDateString(),
-                    'weekly_hours' => $this->target?->weekly_hours,
+                    'weekly_hours_allocation' => $this->target?->weekly_hours_allocation,
                 ])
                 ->schema([
                     TextInput::make('role_title')->label(__('targets.fields.role_title'))->required(),
@@ -106,10 +106,15 @@ class ViewTarget extends Page
                     TextInput::make('location')->label(__('targets.fields.location')),
                     DatePicker::make('application_deadline')->label(__('targets.fields.application_deadline')),
                     DatePicker::make('target_ready_date')->label(__('targets.fields.target_ready_date')),
-                    TextInput::make('weekly_hours')->label(__('targets.fields.weekly_hours'))->numeric(),
+                    TextInput::make('weekly_hours_allocation')->label(__('targets.fields.weekly_hours_allocation'))->numeric(),
                 ])
                 ->action(function (array $data): void {
                     $this->target?->update($data);
+
+                    if (isset($data['weekly_hours_allocation'])) {
+                        $this->target?->update(['weekly_hours' => $data['weekly_hours_allocation']]);
+                    }
+
                     Notification::make()->title(__('targets.notifications.updated'))->success()->send();
                 }),
             Action::make('status')

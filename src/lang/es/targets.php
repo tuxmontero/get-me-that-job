@@ -36,6 +36,7 @@ return [
         ],
     ],
     'fields' => [
+        'candidate_profile' => 'Perfil',
         'company_name' => 'Empresa',
         'company_website' => 'Web de la empresa',
         'role_title' => 'Título del puesto',
@@ -49,6 +50,8 @@ return [
         'application_deadline' => 'Fecha límite para aplicar',
         'target_ready_date' => 'Fecha objetivo para estar listo',
         'weekly_hours' => 'Horas por semana para este objetivo',
+        'weekly_hours_allocation' => 'Horas asignadas a este objetivo',
+        'focus' => '¿Pasar a foco en este objetivo?',
         'process_language' => 'Idioma del proceso',
         'salary_range' => 'Rango salarial',
         'source' => 'Canal',
@@ -62,6 +65,8 @@ return [
         'job_description' => 'Incluye responsabilidades, requisitos y todo lo que sepas del proceso.',
         'application_deadline' => 'Opcional, pero ayuda a comprimir el plan.',
         'weekly_hours' => 'El planificador usará este dato para comprobar si la ruta cabe.',
+        'weekly_hours_allocation' => 'La suma de los objetivos activos no puede superar tus horas semanales.',
+        'focus' => 'Si lo activas, la app ocultará las sugerencias de otros objetivos salvo las urgentes.',
         'known_company_notes' => 'Conversaciones, referidos, noticias, impresiones. Se marcará como nota propia.',
         'research_requested' => 'La investigación con fuentes se ejecutará cuando configures OpenRouter. Sin clave, el objetivo funciona igual.',
     ],
@@ -91,6 +96,7 @@ return [
         'requirements' => ':count requisitos',
         'readiness' => 'Preparación :value %',
         'days_left' => ':days días',
+        'profile' => 'Perfil: :profile',
     ],
     'stats' => [
         'readiness' => 'Preparación',

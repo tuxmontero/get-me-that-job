@@ -9,8 +9,8 @@ use App\Enums\WorkMode;
 use App\Models\CandidateProfile;
 use App\Models\Target;
 use App\Services\Templates\TemplateRepository;
-use App\Support\ActiveTarget;
 use App\Support\BilingualText;
+use App\Support\WorkContext;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\MarkdownEditor;
 use Filament\Forms\Components\Select;
@@ -49,8 +49,10 @@ class CreateTarget extends Page
     public function mount(): void
     {
         $profile = $this->currentProfile();
+        $activeProfile = app(WorkContext::class)->profile();
 
         $this->form->fill([
+            'candidate_profile_id' => data_get($activeProfile, 'id') ?? data_get($profile, 'id'),
             'role_family' => RoleFamily::Sre->value,
             'seniority' => Seniority::Senior->value,
             'work_mode' => WorkMode::Hybrid->value,
@@ -60,6 +62,7 @@ class CreateTarget extends Page
             'target_ready_date' => now()->addWeeks(6)->toDateString(),
             'template_key' => 'sre-devops-platform',
             'research_requested' => true,
+            'focus' => true,
         ]);
     }
 
@@ -87,6 +90,11 @@ class CreateTarget extends Page
                         ->description(__('targets.create.steps.company_description'))
                         ->icon(Heroicon::OutlinedBuildingOffice2)
                         ->schema([
+                            Select::make('candidate_profile_id')
+                                ->label(__('targets.fields.candidate_profile'))
+                                ->options(fn (): array => auth()->user()->profiles()->active()->pluck('name', 'id')->all())
+                                ->required()
+                                ->columnSpanFull(),
                             TextInput::make('company_name')
                                 ->label(__('targets.fields.company_name'))
                                 ->required()
@@ -150,11 +158,11 @@ class CreateTarget extends Page
                             DatePicker::make('target_ready_date')
                                 ->label(__('targets.fields.target_ready_date'))
                                 ->required(),
-                            TextInput::make('weekly_hours')
-                                ->label(__('targets.fields.weekly_hours'))
-                                ->helperText(__('targets.helpers.weekly_hours'))
+                            TextInput::make('weekly_hours_allocation')
+                                ->label(__('targets.fields.weekly_hours_allocation'))
+                                ->helperText(__('targets.helpers.weekly_hours_allocation'))
                                 ->numeric()
-                                ->minValue(1)
+                                ->minValue(0)
                                 ->maxValue(80)
                                 ->suffix(__('profile.units.hours_per_week'))
                                 ->required(),
@@ -209,6 +217,10 @@ class CreateTarget extends Page
                                 ->label(__('targets.fields.research_requested'))
                                 ->helperText(__('targets.helpers.research_requested'))
                                 ->default(true),
+                            Toggle::make('focus')
+                                ->label(__('targets.fields.focus'))
+                                ->helperText(__('targets.helpers.focus'))
+                                ->default(true),
                         ]),
                 ]),
             ])
@@ -218,14 +230,30 @@ class CreateTarget extends Page
     public function create(): void
     {
         $data = $this->form->getState();
+        $focus = (bool) ($data['focus'] ?? true);
+        unset($data['focus']);
+
+        $profile = CandidateProfile::query()
+            ->where('user_id', auth()->id())
+            ->find($data['candidate_profile_id']);
+
+        abort_if($profile === null, 403);
+
+        $data['weekly_hours'] = $data['weekly_hours_allocation'] ?? null;
 
         $target = Target::query()->create([
             ...$data,
             'user_id' => auth()->id(),
+            'candidate_profile_id' => $profile->id,
             'status' => TargetStatus::Researching,
         ]);
 
-        app(ActiveTarget::class)->set($target);
+        $context = app(WorkContext::class);
+        $context->setProfile($profile);
+
+        if ($focus) {
+            $context->setTarget($target);
+        }
 
         Notification::make()
             ->title(__('targets.create.notifications.created'))

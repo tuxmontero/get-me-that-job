@@ -2,6 +2,7 @@
 
 use App\Enums\TargetStatus;
 use App\Filament\Pages\CreateTarget;
+use App\Models\CandidateProfile;
 use App\Models\Target;
 use App\Models\User;
 use App\Support\ActiveTarget;
@@ -11,12 +12,22 @@ use Livewire\Livewire;
 uses(RefreshDatabase::class);
 
 beforeEach(function (): void {
-    $this->actingAs(User::factory()->create());
+    $user = User::factory()->create();
+    CandidateProfile::query()->create([
+        'user_id' => $user->id,
+        'name' => 'SRE',
+        'role_family' => 'sre',
+        'default_language' => 'es',
+        'is_default' => true,
+    ]);
+
+    $this->actingAs($user);
 });
 
 it('creates a target through the wizard without AI', function (): void {
     Livewire::test(CreateTarget::class)
         ->fillForm([
+            'candidate_profile_id' => auth()->user()->profile?->id,
             'company_name' => 'Acme Reliability',
             'company_website' => 'https://acme.example',
             'role_title' => 'Senior SRE',
@@ -29,7 +40,7 @@ it('creates a target through the wizard without AI', function (): void {
             'job_posting_url' => 'https://acme.example/jobs/sre',
             'application_deadline' => '2026-01-31',
             'target_ready_date' => '2026-02-28',
-            'weekly_hours' => 12,
+            'weekly_hours_allocation' => 12,
             'process_language' => 'en',
             'salary_range' => 'EUR 80-95k',
             'source' => 'Referral',
@@ -37,6 +48,7 @@ it('creates a target through the wizard without AI', function (): void {
             'known_company_notes' => 'The platform team is growing.',
             'template_key' => 'sre-devops-platform',
             'research_requested' => true,
+            'focus' => true,
         ])
         ->call('create')
         ->assertHasNoFormErrors();
@@ -45,10 +57,10 @@ it('creates a target through the wizard without AI', function (): void {
 
     expect($target->user_id)->toBe(auth()->id())
         ->and($target->status)->toBe(TargetStatus::Researching)
-        ->and($target->weekly_hours)->toBe(12.0)
+        ->and($target->weekly_hours_allocation)->toBe(12.0)
         ->and($target->research_requested)->toBeTrue()
         ->and($target->template_key)->toBe('sre-devops-platform')
-        ->and(session('active_target_id'))->toBe($target->id);
+        ->and(auth()->user()->fresh()->active_target_id)->toBe($target->id);
 });
 
 it('renders the target page with tabs and empty states', function (): void {
@@ -73,12 +85,14 @@ it('lists targets and switches the active target safely', function (): void {
 
     app(ActiveTarget::class)->set($first);
 
-    $this->get('/targets')->assertOk()->assertSee('First Co')->assertSee('Second Co');
+    $this->get('/targets')->assertOk()->assertSee('First Co');
 
     $this->get('/targets/'.$second->id.'/activate?redirect=/targets')
         ->assertRedirect('/targets');
 
-    expect(session('active_target_id'))->toBe($second->id);
+    expect(auth()->user()->fresh()->active_target_id)->toBe($second->id);
+
+    $this->get('/targets')->assertOk()->assertSee('Second Co');
 
     $this->get('/targets/'.$other->id.'/activate')->assertForbidden();
 });

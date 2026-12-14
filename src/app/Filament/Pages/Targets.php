@@ -4,6 +4,7 @@ namespace App\Filament\Pages;
 
 use App\Models\Target;
 use App\Support\ActiveTarget;
+use App\Support\WorkContext;
 use BackedEnum;
 use Filament\Actions\Action;
 use Filament\Pages\Page;
@@ -50,7 +51,9 @@ class Targets extends Page
             return collect();
         }
 
-        return $user->targets()
+        return app(WorkContext::class)
+            ->targetsQuery()
+            ->with(['candidateProfile'])
             ->withCount(['requirements'])
             ->orderByRaw("case when status = 'preparing' then 0 when status = 'researching' then 1 else 2 end")
             ->latest('id')
@@ -69,6 +72,11 @@ class Targets extends Page
                 ->label(__('targets.actions.create'))
                 ->icon('heroicon-o-plus')
                 ->url(CreateTarget::getUrl()),
+            Action::make('hours')
+                ->label(__('work_context.hours.action'))
+                ->icon('heroicon-o-clock')
+                ->color('gray')
+                ->url(HoursAllocation::getUrl()),
         ];
     }
 }

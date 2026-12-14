@@ -36,6 +36,7 @@ return [
         ],
     ],
     'fields' => [
+        'candidate_profile' => 'Profile',
         'company_name' => 'Company',
         'company_website' => 'Company website',
         'role_title' => 'Role title',
@@ -49,6 +50,8 @@ return [
         'application_deadline' => 'Application deadline',
         'target_ready_date' => 'Target date to be ready',
         'weekly_hours' => 'Hours per week for this target',
+        'weekly_hours_allocation' => 'Hours allocated to this target',
+        'focus' => 'Switch focus to this target?',
         'process_language' => 'Process language',
         'salary_range' => 'Salary range',
         'source' => 'Channel',
@@ -62,6 +65,8 @@ return [
         'job_description' => 'Include responsibilities, requirements and everything you know about the process.',
         'application_deadline' => 'Optional, but it helps compress the plan.',
         'weekly_hours' => 'The planner will use it to check whether the route fits.',
+        'weekly_hours_allocation' => 'The sum of active targets cannot exceed your weekly hours.',
+        'focus' => 'When enabled, the app hides suggestions from other targets except urgent ones.',
         'known_company_notes' => 'Conversations, referrals, news, impressions. It is marked as your own note.',
         'research_requested' => 'Research with sources runs once OpenRouter is configured. Without a key the target still works.',
     ],
@@ -91,6 +96,7 @@ return [
         'requirements' => ':count requirements',
         'readiness' => 'Readiness :value%',
         'days_left' => ':days days',
+        'profile' => 'Profile: :profile',
     ],
     'stats' => [
         'readiness' => 'Readiness',

@@ -2,6 +2,7 @@
 
 namespace App\Services\Domain;
 
+use App\Models\Target;
 use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
 
@@ -73,6 +74,17 @@ class CapacityPlanner
             projectedFinish: $projectedFinish,
             options: $options,
             taskHours: $taskHours,
+        );
+    }
+
+    /** @param iterable<int, mixed> $tasks */
+    public function forTarget(Target $target, iterable $tasks, CarbonInterface|string|null $start = null): CapacityReport
+    {
+        return $this->assess(
+            weeklyHours: (float) ($target->weekly_hours_allocation ?? 0),
+            start: $start ?? now(),
+            targetDate: $target->target_ready_date ?? now(),
+            tasks: $tasks,
         );
     }
 

@@ -83,6 +83,7 @@
                 <x-filament::section :heading="__('targets.summary.role')" :description="__('targets.summary.role_description')">
                     <div style="display: grid; gap: .35rem; font-size: .85rem;">
                         <div><strong>{{ __('targets.fields.company_name') }}:</strong> {{ $target->company_name }}</div>
+                        <div><strong>{{ __('targets.fields.candidate_profile') }}:</strong> {{ $target->candidateProfile?->name ?? '—' }}</div>
                         <div><strong>{{ __('targets.fields.location') }}:</strong> {{ $target->location ?? '—' }} · {{ $target->work_mode->getLabel() }}</div>
                         <div><strong>{{ __('targets.fields.seniority') }}:</strong> {{ $target->seniority?->getLabel() ?? '—' }} · {{ $target->role_family->getLabel() }}</div>
                         <div><strong>{{ __('targets.fields.process_language') }}:</strong> {{ strtoupper($target->process_language) }}</div>
