@@ -37,7 +37,7 @@ Estado: **cerrada**. El motor FSRS-6, los vectores oficiales, las tarjetas, los 
 
 ## Verificación
 
-- `make test`: **144 tests** (verde).
+- `make test`: **145 tests** (verde).
 - `make pint` y `make stan`: limpios.
 - `make verify-no-volumes`: sin volúmenes del proyecto.
 - BD viva migrada: 8 mazos, 120 tarjetas, 0 repasos (se genera historial al estudiar).
