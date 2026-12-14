@@ -1,0 +1,56 @@
+# Arquitectura (Fase 1)
+
+## Servicios
+
+| Servicio | Imagen | Función |
+|---|---|---|
+| `init` | `alpine:3.21` | Crea `./data/`, ajusta propietarios y arranca una sola vez |
+| `app` | build `docker/php` | PHP-FPM, migraciones y alta del administrador |
+| `web` | build target `web` | Nginx en `${APP_PORT:-8091}` |
+| `db` | `pgvector/pgvector:pg17` | PostgreSQL 17 + pgvector |
+| `redis` | `redis:7-alpine` | Cache, sesiones y colas |
+| `worker` | misma imagen que `app` | Cola `ai,default` |
+| `scheduler` | misma imagen que `app` | `schedule:work` |
+| `test` (perfil) | build con `INSTALL_DEV=true` | Pest, Pint y Larastan |
+| `mailpit` (perfil `dev`) | `axllent/mailpit` | Correo local |
+
+## Persistencia
+
+Regla dura: **no hay volúmenes de Docker**. `docker-compose.yml` no tiene una sección `volumes:` de nivel superior; todos los montajes son bind mounts relativos:
+
+- `./data/postgres` → `/var/lib/postgresql/data` (uid/gid 999, modo 0700)
+- `./data/redis` → `/data` (uid 999, gid 1000)
+- `./data/storage` → `storage/app` (PUID/PGID)
+- `./data/logs` → `storage/logs` (PUID/PGID)
+- `./data/logs/nginx` → `/var/log/nginx`
+- `./data/questions-sources` → descargas de fuentes de preguntas
+- `./data/backups` → copias de seguridad
+
+PostgreSQL y Redis declaran `VOLUME` en sus imágenes; montar exactamente esas rutas evita volúmenes anónimos. `make verify-no-volumes` comprueba que no exista ningún volumen del proyecto.
+
+`init` elimina `data/postgres/.gitkeep` antes de inicializar: `initdb` rechaza cualquier directorio no vacío, incluido un archivo oculto.
+
+## SELinux
+
+Si el host usa SELinux, añade `:z` a cada bind mount de `docker-compose.yml`, por ejemplo:
+
+```yaml
+- ./data/postgres:/var/lib/postgresql/data:z
+```
+
+Mantén el sufijo también en `:ro` (`...:ro,z`).
+
+## Clave de aplicación
+
+La `APP_KEY` se genera en el primer arranque y se guarda en `./data/storage/.app-key`. El entrypoint la exporta y la escribe en el `.env` del contenedor. Sin esa clave no se pueden descifrar los datos cifrados (incluida la futura API key de OpenRouter), así que forma parte del backup.
+
+## Idiomas
+
+`config/app.php` declara `supported_locales` (`es`, `en`). `SetLocale` resuelve primero `users.locale`, después la sesión. `LocaleController` valida el locale contra esa lista, actualiza el usuario y guarda la sesión. El panel incluye el selector en el login y en el menú de usuario. Las traducciones de Filament se publican en `lang/vendor` solo para `es` y `en`, y un test exige paridad de claves entre ambos idiomas.
+
+## Decisiones
+
+- Los assets se compilan en una etapa Node y se copian a la imagen final; no se sirve Vite en producción.
+- El código no se monta desde el host: la imagen es inmutable y `make up` reconstruye. Esto evita mezclar `vendor/` del host con el contenedor.
+- Los tests usan SQLite en memoria y un gateway de IA falso (a partir de la Fase 4), nunca la API real.
+- Laravel Boost no se instala: es una herramienta de desarrollo opcional y el proyecto evita dependencias no justificadas.
