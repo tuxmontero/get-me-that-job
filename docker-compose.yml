@@ -13,8 +13,8 @@ x-app-base: &app-base
     - .env
   restart: unless-stopped
   volumes:
-    - ./data/storage:/var/www/html/storage/app
-    - ./data/logs:/var/www/html/storage/logs
+    - ${DATA_DIR:-./data}/storage:/var/www/html/storage/app
+    - ${DATA_DIR:-./data}/logs:/var/www/html/storage/logs
 
 x-app-depends: &app-depends
   db:
@@ -31,7 +31,7 @@ services:
       PGID: ${PGID:-1000}
       DATA_DIR: /data
     volumes:
-      - ./data:/data
+      - ${DATA_DIR:-./data}:/data
       - ./docker/init.sh:/init.sh:ro
     entrypoint: ["/bin/sh", "/init.sh"]
 
@@ -62,8 +62,8 @@ services:
     ports:
       - "${APP_PORT:-8091}:80"
     volumes:
-      - ./data/logs/nginx:/var/log/nginx
-      - ./data/storage:/var/www/html/storage/app:ro
+      - ${DATA_DIR:-./data}/logs/nginx:/var/log/nginx
+      - ${DATA_DIR:-./data}/storage:/var/www/html/storage/app:ro
     depends_on:
       app:
         condition: service_healthy
@@ -84,7 +84,7 @@ services:
       POSTGRES_USER: ${DB_USERNAME:-gmtj}
       POSTGRES_PASSWORD: ${DB_PASSWORD:-gmtj_secret}
     volumes:
-      - ./data/postgres:/var/lib/postgresql/data
+      - ${DATA_DIR:-./data}/postgres:/var/lib/postgresql/data
     depends_on:
       init:
         condition: service_completed_successfully
@@ -100,7 +100,7 @@ services:
     restart: unless-stopped
     command: ["redis-server", "--appendonly", "yes", "--dir", "/data"]
     volumes:
-      - ./data/redis:/data
+      - ${DATA_DIR:-./data}/redis:/data
     depends_on:
       init:
         condition: service_completed_successfully
@@ -168,6 +168,20 @@ services:
       CACHE_STORE: array
       QUEUE_CONNECTION: sync
       SESSION_DRIVER: array
+    volumes:
+      - ./src/app:/var/www/html/app
+      - ./src/bootstrap:/var/www/html/bootstrap
+      - ./src/config:/var/www/html/config
+      - ./src/database:/var/www/html/database
+      - ./src/lang:/var/www/html/lang
+      - ./src/resources:/var/www/html/resources
+      - ./src/routes:/var/www/html/routes
+      - ./src/tests:/var/www/html/tests
+      - ./src/artisan:/var/www/html/artisan:ro
+      - ./src/composer.json:/var/www/html/composer.json:ro
+      - ./src/composer.lock:/var/www/html/composer.lock:ro
+      - ./src/phpstan.neon:/var/www/html/phpstan.neon:ro
+      - ./src/phpunit.xml:/var/www/html/phpunit.xml:ro
     profiles: ["test"]
     command: ["php", "artisan", "test"]
 

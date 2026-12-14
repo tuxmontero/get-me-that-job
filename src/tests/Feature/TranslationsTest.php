@@ -54,4 +54,3 @@ it('keeps Spanish and English Filament translations in sync', function (): void 
         expect(translationKeys($package.'/es'))->toBe(translationKeys($package.'/en'));
     }
 });
-
