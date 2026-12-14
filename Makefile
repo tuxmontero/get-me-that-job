@@ -3,7 +3,7 @@ COMPOSE := docker compose
 TEST := $(COMPOSE) --profile test run --rm test
 DATA_DIR := data
 
-.PHONY: help init up down restart build logs shell artisan test pint stan build-test fresh demo backup restore verify-no-volumes versions
+.PHONY: help init up down restart build logs shell artisan test pint stan build-test fresh demo taxonomy backup restore verify-no-volumes versions
 
 help:
 	@echo "Get Me That Job - available commands"
@@ -17,6 +17,7 @@ help:
 	@echo "  make stan     Run Larastan"
 	@echo "  make fresh    Drop and recreate the database, then seed"
 	@echo "  make demo     Add the demo profile, target, plan and verdicts"
+	@echo "  make taxonomy Sync skills from the shipped templates"
 	@echo "  make backup   Dump PostgreSQL into ./data/backups"
 	@echo "  make restore FILE=data/backups/...  Restore a gzip PostgreSQL dump"
 	@echo "  make verify-no-volumes  Assert Docker created no project volumes"
@@ -63,6 +64,9 @@ fresh:
 
 demo:
 	$(COMPOSE) exec app php artisan db:seed --class=DemoSeeder --force
+
+taxonomy:
+	$(COMPOSE) exec app php artisan gmtj:taxonomy:sync
 
 backup:
 	@mkdir -p $(DATA_DIR)/backups

@@ -45,6 +45,10 @@ class AppPanelProvider extends PanelProvider
                 PanelsRenderHook::AUTH_LOGIN_FORM_BEFORE,
                 fn (): View => view('filament.auth.locale-switcher'),
             )
+            ->renderHook(
+                PanelsRenderHook::TOPBAR_END,
+                fn (): View => view('filament.topbar.target-selector'),
+            )
             ->userMenuItems([
                 Action::make('locale_es')
                     ->label(fn (): string => __('app.locale.spanish'))

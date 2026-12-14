@@ -7,6 +7,19 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
+/**
+ * @property string|null $headline
+ * @property string|null $summary
+ * @property float|null $years_experience
+ * @property string|null $current_role
+ * @property string|null $location
+ * @property string|null $work_authorization
+ * @property float|null $weekly_hours_available
+ * @property array<int, mixed>|null $preferred_study_days
+ * @property array<string, mixed>|null $links
+ * @property array<int, mixed>|null $languages
+ * @property string|null $cv_text
+ */
 class CandidateProfile extends Model
 {
     use SoftDeletes;

@@ -2,10 +2,20 @@
 
 namespace App\Models;
 
+use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
+/**
+ * @property string $company
+ * @property string $role
+ * @property Carbon|null $start_date
+ * @property Carbon|null $end_date
+ * @property string|null $description
+ * @property string|null $achievements
+ * @property array<int, mixed>|null $technologies
+ */
 class ProfileExperience extends Model
 {
     use SoftDeletes;

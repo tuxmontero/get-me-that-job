@@ -8,6 +8,7 @@ use App\Enums\Seniority;
 use App\Enums\TargetStatus;
 use App\Enums\WorkMode;
 use App\Models\Concerns\HasSuccessCriteriaRelation;
+use Carbon\Carbon;
 use Database\Factories\TargetFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -15,6 +16,23 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
+/**
+ * @property string $company_name
+ * @property string $role_title
+ * @property string|null $location
+ * @property string|null $salary_range
+ * @property RoleFamily $role_family
+ * @property Seniority|null $seniority
+ * @property WorkMode $work_mode
+ * @property TargetStatus $status
+ * @property Carbon|null $application_deadline
+ * @property Carbon|null $target_ready_date
+ * @property float|null $weekly_hours
+ * @property float|null $readiness_index
+ * @property string|null $process_language
+ * @property int|null $id
+ * @property int $user_id
+ */
 class Target extends Model implements HasSuccessCriteria
 {
     /** @use HasFactory<TargetFactory> */
@@ -35,6 +53,8 @@ class Target extends Model implements HasSuccessCriteria
             'priority' => 'integer',
             'readiness_index' => 'float',
             'ai_budget_usd' => 'float',
+            'weekly_hours' => 'float',
+            'research_requested' => 'boolean',
         ];
     }
 
@@ -66,6 +86,24 @@ class Target extends Model implements HasSuccessCriteria
     public function applications(): HasMany
     {
         return $this->hasMany(Application::class);
+    }
+
+    /** @return HasMany<ApplicationMaterial, $this> */
+    public function applicationMaterials(): HasMany
+    {
+        return $this->hasMany(ApplicationMaterial::class);
+    }
+
+    /** @return HasMany<InterviewQuestion, $this> */
+    public function interviewQuestions(): HasMany
+    {
+        return $this->hasMany(InterviewQuestion::class);
+    }
+
+    /** @return HasMany<PeriodVerdict, $this> */
+    public function periodVerdicts(): HasMany
+    {
+        return $this->hasMany(PeriodVerdict::class);
     }
 
     public function verdictTitle(): string
